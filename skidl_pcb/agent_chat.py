@@ -144,13 +144,13 @@ def snapshot(board: str = "") -> dict:
 def _prompt(message: str, board: str) -> str:
     current = board or "none"
     return f"""You are the Cursor agent for the SKiDL PCB editor.
-The workspace is /home/sanki/skidl-pcb.
+The workspace is {ROOT}.
 The user is chatting from that editor and wants you to do the work.
 
 Current board: {current}
 
 Before any board work, read and follow AGENTS.md, .cursor/rules/skidl-pcb.mdc, and the matching skill under .cursor/skills/.
-Stay inside /home/sanki/skidl-pcb.
+Stay inside {ROOT}.
 Work on the current board unless the user asks for a different project.
 Do not modify boards/smoke unless the user asks.
 Do not explore unrelated projects.

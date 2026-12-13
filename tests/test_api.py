@@ -1,0 +1,68 @@
+"""API checks for the FastAPI editor."""
+
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from skidl_pcb.app import app
+
+
+def test_health_and_viewer() -> None:
+    with TestClient(app) as client:
+        health = client.get("/api/health")
+        assert health.status_code == 200
+        assert health.json()["ok"] is True
+
+        page = client.get("/")
+        assert page.status_code == 200
+        assert "SKiDL PCB" in page.text
+        assert "/static/app.js" in page.text
+
+        styles = client.get("/static/styles.css")
+        assert styles.status_code == 200
+        assert "--accent" in styles.text
+
+        script = client.get("/static/app.js")
+        assert script.status_code == 200
+        assert "/api/stream" in script.text
+
+
+def test_status_and_docs() -> None:
+    with TestClient(app) as client:
+        status = client.get("/api/status")
+        assert status.status_code == 200
+        payload = status.json()
+        assert "boards" in payload
+        assert "events" in payload
+
+        docs = client.get("/docs")
+        assert docs.status_code == 200
+
+
+def test_project_name_validation() -> None:
+    with TestClient(app) as client:
+        bad = client.post("/api/projects", json={"name": "bad name"})
+        assert bad.status_code == 400
+        assert "letters" in bad.json()["detail"]
+
+        missing = client.post("/api/projects", json={})
+        assert missing.status_code == 400
+
+
+def test_feedback_and_chat_validation() -> None:
+    with TestClient(app) as client:
+        note = client.post("/api/feedback", json={"board": "no-such-board", "text": "hello"})
+        assert note.status_code == 400
+
+        chat = client.post("/api/chat", json={"message": "", "board": "smoke"})
+        assert chat.status_code == 400
+
+        snapshot = client.get("/api/chat", params={"board": "smoke"})
+        assert snapshot.status_code == 200
+        assert "messages" in snapshot.json()
+
+
+def test_view_path_is_rejected() -> None:
+    with TestClient(app) as client:
+        response = client.get("/view/smoke/../status.json")
+        assert response.status_code in {400, 404}

@@ -23,13 +23,24 @@ KiCad 9 must be installed. This project uses:
 - symbols: `/usr/share/kicad/symbols`
 - footprints: `/usr/share/kicad/footprints`
 - `pcbnew` from the system `python3`
-- `.venv` Python for ERC, the netlist, and the schematic
+- `.venv` Python for ERC, the netlist, the schematic, and the FastAPI editor
+
+The live editor is a FastAPI app served by Uvicorn. The viewer page is split into HTML, CSS, and JavaScript under `skidl_pcb/web/`.
 
 ```bash
-cd /home/sanki/skidl-pcb
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+cd /path/to/skidl-pcb
+./tools/setup.sh
 ```
+
+That script creates `.venv`, installs `requirements-dev.txt`, and installs this package in editable mode. The same steps by hand:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pip install -e .
+```
+
+Python 3.12 needs venv support. On Debian or Ubuntu that package is `python3-venv`.
 
 ## Add a board
 
@@ -99,10 +110,16 @@ Autorouting is optional and not set up here.
 A watchdog checks the board files every 2 seconds. When a schematic or PCB changes, it reruns DRC and refreshes the board preview. Cron starts the watchdog again if it stops.
 
 ```bash
-skidl-pcb run
+.venv/bin/python -m skidl_pcb.cli run
 ```
 
-`skidl-pcb run` starts the server if it is not already running and prints `http://127.0.0.1:8765`. Use `skidl-pcb status` to check it. Cron still calls `tools/ensure_watchdog.sh`, which starts the same server.
+`skidl-pcb run` starts the FastAPI server if it is not already running and prints `http://127.0.0.1:8765`. Use `--foreground` to keep Uvicorn attached to the terminal. Use `skidl-pcb status` to check it. OpenAPI docs are at `http://127.0.0.1:8765/docs`. The viewer reads live board status from `/api/stream` and falls back to polling if the event stream drops. Cron still calls `tools/ensure_watchdog.sh`, which starts the same server with the project virtualenv when it exists.
+
+API checks:
+
+```bash
+.venv/bin/pytest
+```
 
 The left activity bar switches Projects, Views, Checks, and Chat. Create a blank project from Projects, or type `/project name` in Chat. Send in Chat shows the message immediately and starts the local Cursor agent for the current project. The Chat panel uses a conversation layout with a project header, rounded message bubbles, and a pill composer with a slash button and a send button. Each Cursor reply is its own chat message. Text that is still arriving stays in that message, and the next reply starts a new one. Each project keeps its own Cursor session, so a later message continues that same session and another project can run at the same time. The sidebar shows the selected section, and the viewer stays on the right. Drag the sidebar edge to change its width, or double-click the edge to restore the default width. Click the active activity icon again to collapse the sidebar. Each project shows DRC and ERC severity in color: green for clean, blue for info, amber for warning, and red for error. Open a project, or use the board menu, to switch boards. The viewer fits the selected drawing. Use Previous and Next, zoom in, zoom out, and Fit. Drag to pan, and use the wheel to zoom. In Views, Overview shows every schematic, board, and 3D view. Clicking a card opens that view in the viewer.
 

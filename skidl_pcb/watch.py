@@ -3,18 +3,12 @@
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import subprocess
 import threading
 import time
 from datetime import datetime, timezone
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
-
-from skidl_pcb.agent_chat import snapshot as chat_snapshot, start_message
-from skidl_pcb.projects import create_project
 
 ROOT = Path(__file__).resolve().parents[1]
 BOARDS = ROOT / "boards"
@@ -29,8 +23,7 @@ BOARD_NAME = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789
 HOST = "127.0.0.1"
 PORT = 8765
 POLL_SECONDS = 2
-
-PAGE_PATH = Path(__file__).resolve().parent / "web" / "index.html"
+WEB_DIR = Path(__file__).resolve().parent / "web"
 
 
 def _now() -> str:
@@ -184,7 +177,10 @@ def _fingerprint(board_dir: Path) -> str:
 
 
 def _run(command: list[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(command, capture_output=True, text=True, check=False)
+    try:
+        return subprocess.run(command, capture_output=True, text=True, check=False)
+    except FileNotFoundError as exc:
+        return subprocess.CompletedProcess(command, 127, "", str(exc))
 
 
 def _run_drc(pcb: Path, report: Path) -> dict:
@@ -438,144 +434,10 @@ def watch_loop() -> None:
             _append_event(f"watchdog check failed: {exc}")
 
 
-class Handler(BaseHTTPRequestHandler):
-    def log_message(self, format: str, *args) -> None:
-        return
-
-    def _send(self, code: int, body: bytes, content_type: str) -> None:
-        self.send_response(code)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def do_GET(self) -> None:
-        path = unquote(urlparse(self.path).path)
-        if path == "/":
-            if not PAGE_PATH.is_file():
-                self._send(500, b"viewer page missing", "text/plain")
-                return
-            self._send(200, PAGE_PATH.read_bytes(), "text/html; charset=utf-8")
-            return
-        if path == "/api/status":
-            self._send(200, json.dumps(STATE.snapshot()).encode(), "application/json")
-            return
-        if path == "/api/chat":
-            query = urlparse(self.path).query
-            board = ""
-            for part in query.split("&"):
-                if part.startswith("board="):
-                    board = unquote(part.split("=", 1)[1])
-            try:
-                chat = chat_snapshot(board)
-            except ValueError as exc:
-                self._send(400, str(exc).encode(), "text/plain")
-                return
-            self._send(200, json.dumps(chat).encode(), "application/json")
-            return
-        if path == "/api/feedback":
-            query = urlparse(self.path).query
-            board = None
-            for part in query.split("&"):
-                if part.startswith("board="):
-                    board = unquote(part.split("=", 1)[1])
-            self._send(200, json.dumps({"notes": _feedback_notes(board)}).encode(), "application/json")
-            return
-        if path.startswith("/view/"):
-            parts = Path(path).parts
-            if len(parts) == 4:
-                board, filename = parts[2], parts[3]
-                target = (WATCH_DIR / board / filename).resolve()
-                root = (WATCH_DIR / board).resolve()
-                if target.is_file() and target.parent == root:
-                    content_type = "image/png" if target.suffix == ".png" else "image/svg+xml"
-                    self._send(200, target.read_bytes(), content_type)
-                    return
-        self._send(404, b"not found", "text/plain")
-
-    def do_POST(self) -> None:
-        path = unquote(urlparse(self.path).path)
-        length = int(self.headers.get("Content-Length") or 0)
-        if length <= 0 or length > 20000:
-            self._send(400, b"invalid body", "text/plain")
-            return
-        try:
-            payload = json.loads(self.rfile.read(length))
-        except json.JSONDecodeError:
-            self._send(400, b"invalid json", "text/plain")
-            return
-        if not isinstance(payload, dict):
-            self._send(400, b"invalid json", "text/plain")
-            return
-        if path == "/api/projects":
-            name = str(payload.get("name") or "").strip()
-            try:
-                create_project(name)
-            except ValueError as exc:
-                self._send(400, str(exc).encode(), "text/plain")
-                return
-            self._send(200, json.dumps({"name": name}).encode(), "application/json")
-            return
-        if path == "/api/chat":
-            message = str(payload.get("message") or "")
-            board = str(payload.get("board") or "")
-            try:
-                chat = start_message(message, board)
-            except ValueError as exc:
-                self._send(400, str(exc).encode(), "text/plain")
-                return
-            except RuntimeError as exc:
-                self._send(409, str(exc).encode(), "text/plain")
-                return
-            self._send(200, json.dumps(chat).encode(), "application/json")
-            return
-        if path == "/api/feedback":
-            board = str(payload.get("board") or "")
-            text = str(payload.get("text") or "").strip()
-            severity = str(payload.get("severity") or "note").lower()
-            if not board or any(char not in BOARD_NAME for char in board) or not (BOARDS / board / "board.py").is_file():
-                self._send(400, b"unknown board", "text/plain")
-                return
-            if not text or len(text) > 2000:
-                self._send(400, b"note text required", "text/plain")
-                return
-            if severity not in {"error", "warning", "info", "note"}:
-                severity = "note"
-            note = {
-                "id": f"{int(time.time() * 1000)}-{os.getpid()}",
-                "at": _now(),
-                "board": board,
-                "severity": severity,
-                "text": text,
-                "status": "open",
-            }
-            _append_feedback(note)
-            self._send(200, json.dumps(note).encode(), "application/json")
-            return
-        if path == "/api/feedback/status":
-            note_id = str(payload.get("id") or "")
-            status = str(payload.get("status") or "")
-            if status not in {"open", "done"}:
-                self._send(400, b"invalid status", "text/plain")
-                return
-            note = _set_feedback_status(note_id, status)
-            if note is None:
-                self._send(404, b"note not found", "text/plain")
-                return
-            self._send(200, json.dumps(note).encode(), "application/json")
-            return
-        self._send(404, b"not found", "text/plain")
-
-
 def main() -> None:
-    WATCH_DIR.mkdir(parents=True, exist_ok=True)
-    PID_PATH.write_text(str(os.getpid()) + "\n")
-    thread = threading.Thread(target=watch_loop, name="pcb-watch", daemon=True)
-    thread.start()
-    server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f"PCB watchdog GUI: http://{HOST}:{PORT}", flush=True)
-    server.serve_forever()
+    from skidl_pcb.app import serve
+
+    serve()
 
 
 if __name__ == "__main__":

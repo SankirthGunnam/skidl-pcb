@@ -37,7 +37,7 @@ def _alive(pid: int) -> bool:
     if not cmdline.is_file():
         return False
     command = cmdline.read_bytes().replace(b"\x00", b" ").decode(errors="replace")
-    return "skidl_pcb.watch" in command
+    return "skidl_pcb.watch" in command or "skidl_pcb.app" in command
 
 
 def server_up() -> bool:
@@ -55,11 +55,18 @@ def running_pid() -> int | None:
     return None
 
 
+def _python() -> str:
+    venv = ROOT / ".venv" / "bin" / "python"
+    if venv.is_file():
+        return str(venv)
+    return sys.executable
+
+
 def start_detached() -> int:
     WATCH.mkdir(parents=True, exist_ok=True)
     log = LOG_PATH.open("a", encoding="utf-8")
     process = subprocess.Popen(
-        ["/usr/bin/python3", "-m", "skidl_pcb.watch"],
+        [_python(), "-m", "skidl_pcb.watch"],
         cwd=ROOT,
         stdout=log,
         stderr=subprocess.STDOUT,

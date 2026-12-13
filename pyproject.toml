@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skidl-pcb"
+version = "0.2.0"
+description = "SKiDL and KiCad board generator with a FastAPI live editor"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "skidl==3.0.0",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+skidl-pcb = "skidl_pcb.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["skidl_pcb*", "blocks*"]
+
+[tool.setuptools.package-data]
+skidl_pcb = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

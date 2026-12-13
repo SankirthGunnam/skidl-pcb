@@ -18,4 +18,8 @@ if [[ -f "$PIDFILE" ]]; then
 fi
 
 cd "$ROOT"
-/usr/bin/python3 -m skidl_pcb.cli run >/dev/null
+if [[ -x "$ROOT/.venv/bin/python" ]]; then
+  "$ROOT/.venv/bin/python" -m skidl_pcb.cli run >/dev/null
+else
+  /usr/bin/python3 -m skidl_pcb.cli run >/dev/null
+fi

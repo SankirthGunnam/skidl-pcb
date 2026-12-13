@@ -15,6 +15,12 @@ def valid_name(name: str) -> bool:
     return bool(name) and name != "template" and all(char in BOARD_NAME for char in name)
 
 
+def project_count() -> int:
+    if not BOARDS.is_dir():
+        return 0
+    return sum(1 for path in BOARDS.iterdir() if path.is_dir() and (path / "board.py").is_file() and path.name != "template")
+
+
 def create_project(name: str) -> Path:
     name = name.strip()
     if not valid_name(name):

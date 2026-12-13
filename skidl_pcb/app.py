@@ -8,17 +8,17 @@ import os
 import threading
 import time
 from contextlib import asynccontextmanager
-from pathlib import Path
 from typing import AsyncIterator
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from skidl_pcb.access import limit_writes, require_viewer
 from skidl_pcb.agent_chat import snapshot as chat_snapshot, start_message
-from skidl_pcb.projects import create_project
+from skidl_pcb.projects import create_project, project_count
 from skidl_pcb.watch import (
     BOARD_NAME,
     BOARDS,
@@ -32,16 +32,31 @@ from skidl_pcb.watch import (
     _feedback_notes,
     _now,
     _set_feedback_status,
+    note_count,
     watch_loop,
 )
 
-MAX_BODY = 20000
+MAX_PROJECTS = 40
+MAX_NOTES = 500
+
+
+OPEN_PATHS = {"/api/health", "/favicon.ico"}
 
 
 class NoCacheMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
+        path = request.url.path
+        if path not in OPEN_PATHS and not path.startswith("/static/"):
+            try:
+                require_viewer(request)
+            except HTTPException as exc:
+                detail = exc.detail if isinstance(exc.detail, str) else "Sign in required."
+                return JSONResponse({"detail": detail}, status_code=exc.status_code)
         response = await call_next(request)
-        response.headers["Cache-Control"] = "no-store"
+        if path.startswith("/api/") or path.startswith("/view/"):
+            response.headers["Cache-Control"] = "private, no-store"
+        else:
+            response.headers["Cache-Control"] = "no-store"
         return response
 
 
@@ -69,6 +84,10 @@ def _valid_board(name: str) -> bool:
     return bool(name) and name != "template" and all(char in BOARD_NAME for char in name)
 
 
+def viewer(request: Request) -> dict:
+    return require_viewer(request)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     WATCH_DIR.mkdir(parents=True, exist_ok=True)
@@ -90,7 +109,8 @@ async def http_error(_request: Request, exc: HTTPException) -> JSONResponse:
 
 
 @app.get("/", response_class=HTMLResponse)
-def index() -> HTMLResponse:
+def index(request: Request) -> HTMLResponse:
+    require_viewer(request)
     page = WEB_DIR / "index.html"
     if not page.is_file():
         raise HTTPException(500, "viewer page missing")
@@ -108,12 +128,12 @@ def health() -> dict:
 
 
 @app.get("/api/status")
-def status() -> dict:
+def status(_viewer: dict = Depends(viewer)) -> dict:
     return STATE.snapshot()
 
 
 @app.get("/api/stream")
-async def stream() -> StreamingResponse:
+async def stream(_viewer: dict = Depends(viewer)) -> StreamingResponse:
     async def events() -> AsyncIterator[str]:
         last = None
         while True:
@@ -127,7 +147,7 @@ async def stream() -> StreamingResponse:
 
 
 @app.get("/api/chat")
-def get_chat(board: str = Query(default="")) -> dict:
+def get_chat(board: str = Query(default=""), _viewer: dict = Depends(viewer)) -> dict:
     try:
         return chat_snapshot(board)
     except ValueError as exc:
@@ -135,14 +155,14 @@ def get_chat(board: str = Query(default="")) -> dict:
 
 
 @app.get("/api/feedback")
-def get_feedback(board: str | None = Query(default=None)) -> dict:
+def get_feedback(board: str | None = Query(default=None), _viewer: dict = Depends(viewer)) -> dict:
     if board and not _valid_board(board):
         raise HTTPException(400, "unknown board")
     return {"notes": _feedback_notes(board)}
 
 
 @app.get("/view/{board}/{filename}")
-def view_file(board: str, filename: str) -> FileResponse:
+def view_file(board: str, filename: str, _viewer: dict = Depends(viewer)) -> FileResponse:
     if not _valid_board(board) or not filename or "/" in filename or filename in {".", ".."}:
         raise HTTPException(404, "not found")
     target = (WATCH_DIR / board / filename).resolve()
@@ -154,7 +174,10 @@ def view_file(board: str, filename: str) -> FileResponse:
 
 
 @app.post("/api/projects")
-def post_project(body: ProjectBody) -> dict:
+def post_project(body: ProjectBody, current: dict = Depends(viewer)) -> dict:
+    limit_writes(current)
+    if project_count() >= MAX_PROJECTS:
+        raise HTTPException(429, "This editor already has the maximum number of projects.")
     name = body.name.strip()
     try:
         create_project(name)
@@ -164,7 +187,8 @@ def post_project(body: ProjectBody) -> dict:
 
 
 @app.post("/api/chat")
-def post_chat(body: ChatBody) -> dict:
+def post_chat(body: ChatBody, current: dict = Depends(viewer)) -> dict:
+    limit_writes(current)
     try:
         return start_message(body.message, body.board)
     except ValueError as exc:
@@ -174,7 +198,10 @@ def post_chat(body: ChatBody) -> dict:
 
 
 @app.post("/api/feedback")
-def post_feedback(body: FeedbackBody) -> dict:
+def post_feedback(body: FeedbackBody, current: dict = Depends(viewer)) -> dict:
+    limit_writes(current)
+    if note_count() >= MAX_NOTES:
+        raise HTTPException(429, "This editor already has the maximum number of notes.")
     board = body.board.strip()
     text = body.text.strip()
     severity = body.severity.lower()
@@ -197,7 +224,8 @@ def post_feedback(body: FeedbackBody) -> dict:
 
 
 @app.post("/api/feedback/status")
-def post_feedback_status(body: FeedbackStatusBody) -> dict:
+def post_feedback_status(body: FeedbackStatusBody, current: dict = Depends(viewer)) -> dict:
+    limit_writes(current)
     if body.status not in {"open", "done"}:
         raise HTTPException(400, "invalid status")
     note = _set_feedback_status(body.id, body.status)

@@ -18,6 +18,8 @@ LOCK = threading.Lock()
 SESSIONS: dict[str, dict] = {}
 BOARD_NAME = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")
 AGENT_TIMEOUT = 1800
+MAX_MESSAGES = 200
+MAX_BUSY = 2
 
 
 def _now() -> str:
@@ -405,6 +407,10 @@ def start_message(message: str, board: str = "") -> dict:
         session = _session(key)
         if session["busy"]:
             raise RuntimeError("Cursor agent is already working on this project.")
+        if sum(1 for item in SESSIONS.values() if item["busy"]) >= MAX_BUSY:
+            raise RuntimeError("The editor is already running the maximum number of agent sessions.")
+        if len(session["messages"]) >= MAX_MESSAGES:
+            raise ValueError("This project chat is full.")
         session["busy"] = True
         session["error"] = ""
         session["phase"] = "starting"

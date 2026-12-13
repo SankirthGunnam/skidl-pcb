@@ -108,6 +108,12 @@ def _feedback_notes(board: str | None = None) -> list[dict]:
     return notes
 
 
+def note_count() -> int:
+    if not FEEDBACK_PATH.is_file():
+        return 0
+    return sum(1 for line in FEEDBACK_PATH.read_text(encoding="utf-8").splitlines() if line.strip())
+
+
 def _append_feedback(note: dict) -> None:
     FEEDBACK_DIR.mkdir(parents=True, exist_ok=True)
     with FEEDBACK_LOCK:

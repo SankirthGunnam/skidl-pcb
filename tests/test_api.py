@@ -66,3 +66,16 @@ def test_view_path_is_rejected() -> None:
     with TestClient(app) as client:
         response = client.get("/view/smoke/../status.json")
         assert response.status_code in {400, 404}
+
+
+def test_published_routes_require_a_signed_in_viewer(monkeypatch) -> None:
+    monkeypatch.setenv("CURSOR_APP_ID", "app_test")
+    monkeypatch.setenv("CURSOR_APP_IDENTITY_ISSUER", "https://example.invalid/identity")
+    with TestClient(app) as client:
+        assert client.get("/api/status").status_code == 401
+        assert client.get("/api/chat", params={"board": "smoke"}).status_code == 401
+        assert client.post("/api/chat", json={"message": "hello", "board": "smoke"}).status_code == 401
+        assert client.post("/api/projects", json={"name": "locked"}).status_code == 401
+        assert client.post("/api/feedback", json={"board": "smoke", "text": "hello"}).status_code == 401
+        assert client.get("/").status_code == 401
+        assert client.get("/api/health").status_code == 200

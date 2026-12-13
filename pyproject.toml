@@ -25,7 +25,7 @@ skidl-pcb = "skidl_pcb.cli:main"
 include = ["skidl_pcb*", "blocks*"]
 
 [tool.setuptools.package-data]
-skidl_pcb = ["web/*"]
+skidl_pcb = ["web/*", "web/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

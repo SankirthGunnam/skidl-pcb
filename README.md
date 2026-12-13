@@ -25,7 +25,7 @@ KiCad 9 must be installed. This project uses:
 - `pcbnew` from the system `python3`
 - `.venv` Python for ERC, the netlist, the schematic, and the FastAPI editor
 
-The live editor is a FastAPI app served by Uvicorn. The viewer page is split into HTML, CSS, and JavaScript under `skidl_pcb/web/`, with a mobile-first layout.
+The live editor is a FastAPI app served by Uvicorn. The viewer is a React app in `frontend/`. `npm run build` writes the page FastAPI serves from `skidl_pcb/web/`. The layout is mobile-first, and the phone screen opens on the board drawing.
 
 Chat uses the local Cursor agent when that program is installed. Otherwise it uses the Cursor Cloud Agents API when `SKIDL_CURSOR_API_KEY` is set. The key stays on the server. Optional `SKIDL_CURSOR_REPO` and `SKIDL_CURSOR_REF` choose the GitHub repository and branch the cloud agent edits. The defaults are `https://github.com/SankirthGunnam/skidl-pcb` and `main`.
 
@@ -34,12 +34,14 @@ cd /path/to/skidl-pcb
 ./tools/setup.sh
 ```
 
-That script creates `.venv`, installs `requirements-dev.txt`, and installs this package in editable mode. The same steps by hand:
+That script creates `.venv`, installs `requirements-dev.txt`, installs this package in editable mode, and builds the React viewer when npm is available. The same steps by hand:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/pip install -e .
+npm --prefix frontend install
+npm --prefix frontend run build
 ```
 
 Python 3.12 needs venv support. On Debian or Ubuntu that package is `python3-venv`.

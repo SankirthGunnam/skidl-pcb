@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
+from pathlib import Path
+
+from skidl_pcb.agent_chat import agent_command, agent_env
 from skidl_pcb.app import app
 
 
@@ -79,3 +82,20 @@ def test_published_routes_require_a_signed_in_viewer(monkeypatch) -> None:
         assert client.post("/api/feedback", json={"board": "smoke", "text": "hello"}).status_code == 401
         assert client.get("/").status_code == 401
         assert client.get("/api/health").status_code == 200
+        chat = client.post("/api/chat", json={"message": "hello", "board": "smoke"})
+        assert chat.status_code in {401, 409}
+
+
+def test_agent_launch_is_restricted(monkeypatch) -> None:
+    monkeypatch.setenv("CURSOR_API_KEY", "should-not-leak")
+    monkeypatch.setenv("SECRET_TOKEN", "should-not-leak")
+    command = agent_command(Path("/usr/bin/cursor-agent"), "design a board", "smoke")
+    assert "--force" not in command
+    assert "--yolo" not in command
+    assert "--sandbox" in command
+    assert command[command.index("--sandbox") + 1] == "enabled"
+    assert "--workspace" in command
+    env = agent_env()
+    assert "CURSOR_API_KEY" not in env
+    assert "SECRET_TOKEN" not in env
+    assert "PATH" in env or "HOME" in env

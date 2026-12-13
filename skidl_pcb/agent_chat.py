@@ -26,6 +26,45 @@ def _now() -> str:
     return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
 
 
+SAFE_ENV_KEYS = (
+    "PATH",
+    "HOME",
+    "LANG",
+    "LC_ALL",
+    "LC_CTYPE",
+    "USER",
+    "LOGNAME",
+    "TMPDIR",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XDG_CACHE_HOME",
+)
+
+
+def agent_env() -> dict[str, str]:
+    """Pass only the variables the local agent needs. Host secrets stay out."""
+    return {key: os.environ[key] for key in SAFE_ENV_KEYS if key in os.environ}
+
+
+def agent_command(binary: Path, message: str, board: str, session_id: str = "") -> list[str]:
+    command = [
+        str(binary),
+        "--print",
+        "--trust",
+        "--sandbox",
+        "enabled",
+        "--output-format",
+        "stream-json",
+        "--stream-partial-output",
+        "--workspace",
+        str(ROOT),
+    ]
+    if session_id:
+        command.extend(["--resume", session_id])
+    command.append(_prompt(message, board))
+    return command
+
+
 def agent_binary() -> Path:
     if not AGENT_VERSIONS.is_dir():
         raise FileNotFoundError("Cursor agent is not installed.")
@@ -280,25 +319,13 @@ def _run_agent(key: str, message: str, board: str) -> None:
     timer = None
     try:
         binary = agent_binary()
-        command = [
-            str(binary),
-            "--print",
-            "--trust",
-            "--force",
-            "--output-format",
-            "stream-json",
-            "--stream-partial-output",
-            "--workspace",
-            str(ROOT),
-        ]
         with LOCK:
             session_id = _session(key)["session_id"]
-        if session_id:
-            command.extend(["--resume", session_id])
-        command.append(_prompt(message, board))
+        command = agent_command(binary, message, board, session_id)
         process = subprocess.Popen(
             command,
             cwd=ROOT,
+            env=agent_env(),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -397,6 +424,10 @@ def _run_agent(key: str, message: str, board: str) -> None:
 
 
 def start_message(message: str, board: str = "") -> dict:
+    from skidl_pcb.access import published
+
+    if published():
+        raise RuntimeError("Chat work runs in the local editor.")
     text = message.strip()
     if not text:
         raise ValueError("Write a message first.")

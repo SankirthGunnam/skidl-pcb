@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Write(boards/**)",
+      "Write(blocks/**)",
+      "Write(.watch/**)",
+      "Write(feedback/**)",
+      "Shell(python3)",
+      "Shell(.venv/bin/python)",
+      "Shell(kicad-cli)"
+    ],
+    "deny": [
+      "Shell(curl)",
+      "Shell(wget)",
+      "Shell(ssh)",
+      "Shell(scp)",
+      "Shell(nc)",
+      "Read(.env*)",
+      "Read(**/*secret*)",
+      "Read(**/*token*)",
+      "Write(.cursor/**)",
+      "Write(cursor/**)",
+      "Write(.git/**)"
+    ]
+  }
+}

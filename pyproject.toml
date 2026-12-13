@@ -29,3 +29,6 @@ skidl_pcb = ["web/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.vercel]
+entrypoint = "skidl_pcb.app:app"

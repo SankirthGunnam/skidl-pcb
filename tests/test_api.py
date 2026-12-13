@@ -80,7 +80,9 @@ def test_published_routes_require_a_signed_in_viewer(monkeypatch) -> None:
         assert client.post("/api/chat", json={"message": "hello", "board": "smoke"}).status_code == 401
         assert client.post("/api/projects", json={"name": "locked"}).status_code == 401
         assert client.post("/api/feedback", json={"board": "smoke", "text": "hello"}).status_code == 401
-        assert client.get("/").status_code == 401
+        page = client.get("/")
+        assert page.status_code == 401
+        assert page.json()["detail"] == "Sign in required."
         assert client.get("/api/health").status_code == 200
         chat = client.post("/api/chat", json={"message": "hello", "board": "smoke"})
         assert chat.status_code in {401, 409}

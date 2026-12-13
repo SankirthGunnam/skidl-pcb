@@ -3,17 +3,50 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
+import tempfile
 import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def directory_writable(directory: Path) -> bool:
+    created = False
+    try:
+        if not directory.is_dir():
+            directory.mkdir(parents=True, exist_ok=True)
+            created = True
+        probe = directory / ".skidl-write-probe"
+        probe.write_text("", encoding="utf-8")
+        probe.unlink(missing_ok=True)
+        return True
+    except OSError:
+        return False
+    finally:
+        if created:
+            try:
+                directory.rmdir()
+            except OSError:
+                pass
+
+
+def state_base() -> Path:
+    if directory_writable(ROOT):
+        return ROOT
+    base = Path(os.environ.get("TMPDIR") or tempfile.gettempdir()) / "skidl-pcb"
+    base.mkdir(parents=True, exist_ok=True)
+    return base
+
+
+STATE_BASE = state_base()
 BOARDS = ROOT / "boards"
-WATCH_DIR = ROOT / ".watch"
-FEEDBACK_DIR = ROOT / "feedback"
+WATCH_DIR = STATE_BASE / ".watch"
+FEEDBACK_DIR = ROOT / "feedback" if STATE_BASE == ROOT else STATE_BASE / "feedback"
 FEEDBACK_PATH = FEEDBACK_DIR / "notes.jsonl"
 STATUS_PATH = WATCH_DIR / "status.json"
 EVENTS_PATH = WATCH_DIR / "events.jsonl"
@@ -431,7 +464,13 @@ def check_boards(force: bool = False) -> None:
 
 
 def watch_loop() -> None:
-    check_boards(force=True)
+    try:
+        check_boards(force=True)
+    except Exception as exc:
+        try:
+            _append_event(f"watchdog check failed: {exc}")
+        except OSError:
+            pass
     while True:
         time.sleep(POLL_SECONDS)
         try:

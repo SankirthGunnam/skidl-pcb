@@ -90,8 +90,11 @@ def viewer(request: Request) -> dict:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    WATCH_DIR.mkdir(parents=True, exist_ok=True)
-    PID_PATH.write_text(str(os.getpid()) + "\n")
+    try:
+        WATCH_DIR.mkdir(parents=True, exist_ok=True)
+        PID_PATH.write_text(str(os.getpid()) + "\n")
+    except OSError:
+        pass
     thread = threading.Thread(target=watch_loop, name="pcb-watch", daemon=True)
     thread.start()
     yield

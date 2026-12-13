@@ -11,8 +11,10 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
+from skidl_pcb.watch import WATCH_DIR
+
 ROOT = Path(__file__).resolve().parents[1]
-CHAT_PATH = ROOT / ".watch" / "chat.json"
+CHAT_PATH = WATCH_DIR / "chat.json"
 AGENT_VERSIONS = Path.home() / ".local" / "share" / "cursor-agent" / "versions"
 LOCK = threading.Lock()
 SESSIONS: dict[str, dict] = {}

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.skidl/
+lib_pickle_dir/
+*.erc
+*.log
+.skidlcfg
+
+# Generated files for each board
+boards/*/kicad/
+.watch/
+
+# Local board notes
+feedback/*.jsonl

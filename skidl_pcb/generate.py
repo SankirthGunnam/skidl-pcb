@@ -1,0 +1,189 @@
+"""Generate ERC, netlist, schematic, and PCB files for one board directory."""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from skidl_pcb.env import (
+    KICAD_FOOTPRINT_DIR,
+    PROJECT_ROOT,
+    SYSTEM_PYTHON,
+    VENV_SITE,
+    configure_kicad,
+)
+
+
+def board_output_dir(board_dir: Path) -> Path:
+    """Generated KiCad files for one board live in boards/<name>/kicad."""
+    return board_dir / "kicad"
+
+
+def _load_board(board_dir: Path):
+    board_py = board_dir / "board.py"
+    if not board_py.is_file():
+        raise SystemExit(f"No board.py in {board_dir}")
+
+    sys.path.insert(0, str(PROJECT_ROOT))
+    sys.path.insert(0, str(board_dir))
+    spec = importlib.util.spec_from_file_location(f"board_{board_dir.name}", board_py)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"Could not load {board_py}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if not hasattr(module, "build"):
+        raise SystemExit(f"{board_py} must define build()")
+    return module
+
+
+def _erc_error_count() -> int:
+    import skidl
+
+    return int(skidl.erc_logger.error.count)
+
+
+def _install_symbol_table(output_dir: Path) -> None:
+    """Install the KiCad 9 symbol table used by schematic ERC."""
+    symbol_table = Path("/usr/share/kicad/template/sym-lib-table")
+    if symbol_table.is_file():
+        shutil.copyfile(symbol_table, output_dir / "sym-lib-table")
+
+
+def _install_footprint_table(output_dir: Path) -> None:
+    """Install the footprint table after PCB generation.
+
+    kinet2pcb reads ./fp-lib-table while writing the board, and the KiCad 9
+    table format makes that loader fail. Copy it only after the PCB exists.
+    """
+    footprint_table = Path.home() / ".config" / "kicad" / "9.0" / "fp-lib-table"
+    if footprint_table.is_file():
+        shutil.copyfile(footprint_table, output_dir / "fp-lib-table")
+
+
+def _drop_schematic_only_parts() -> None:
+    """Remove parts that have no PCB footprint before generate_pcb()."""
+    import builtins
+
+    circuit = builtins.default_circuit
+    doomed = []
+    for part in list(circuit.parts):
+        footprint = "" if part.footprint is None else str(part.footprint).strip()
+        ref = str(part.ref or "")
+        if footprint in {"", ":"} or ref.startswith("#"):
+            doomed.append(part)
+    for part in doomed:
+        circuit -= part
+
+
+def generate_pcb_file(board_dir: Path, output_dir: Path) -> Path:
+    import skidl
+
+    _drop_schematic_only_parts()
+    pcb_path = output_dir / f"{board_dir.name}.kicad_pcb"
+    skidl.generate_pcb(
+        file_=str(pcb_path),
+        tool=skidl.KICAD9,
+        fp_libs=[str(KICAD_FOOTPRINT_DIR)],
+    )
+    if not pcb_path.is_file():
+        raise SystemExit(f"PCB generation did not write {pcb_path}")
+    return pcb_path
+
+
+def _mark_schematic_only_footprints() -> None:
+    """KiCad netlist generation rejects blank footprints. ':' means schematic-only."""
+    import builtins
+
+    for part in builtins.default_circuit.parts:
+        footprint = "" if part.footprint is None else str(part.footprint).strip()
+        if footprint == "":
+            part.footprint = ":"
+
+
+def generate_electrical(board_dir: Path, output_dir: Path) -> None:
+    import skidl
+
+    name = board_dir.name
+    skidl.ERC()
+    if _erc_error_count() > 0:
+        raise SystemExit(f"SKiDL ERC reported errors for {name}")
+
+    _mark_schematic_only_footprints()
+    from skidl.logger import active_logger
+
+    active_logger.error.reset()
+    skidl.generate_netlist(file_=str(output_dir / f"{name}.net"), tool=skidl.KICAD9)
+    if active_logger.error.count:
+        raise SystemExit(f"Netlist generation reported errors for {name}")
+
+    active_logger.error.reset()
+    skidl.generate_schematic(
+        filepath=str(output_dir),
+        top_name=name,
+        title=name,
+        tool=skidl.KICAD9,
+        auto_stub=True,
+    )
+    if active_logger.error.count:
+        raise SystemExit(f"Schematic generation reported errors for {name}")
+
+
+def _pcb_env() -> dict[str, str]:
+    env = os.environ.copy()
+    paths = [str(PROJECT_ROOT), str(VENV_SITE)]
+    existing = env.get("PYTHONPATH", "")
+    if existing:
+        paths.append(existing)
+    env["PYTHONPATH"] = os.pathsep.join(paths)
+    env.setdefault("KICAD9_SYMBOL_DIR", "/usr/share/kicad/symbols")
+    env.setdefault("KICAD9_FOOTPRINT_DIR", "/usr/share/kicad/footprints")
+    return env
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Generate KiCad files from a SKiDL board.")
+    parser.add_argument("board", help="Board directory, for example boards/smoke")
+    parser.add_argument(
+        "--pcb",
+        action="store_true",
+        help="Generate only the PCB. Used by the system Python that can import pcbnew.",
+    )
+    args = parser.parse_args(argv)
+
+    board_dir = Path(args.board)
+    if not board_dir.is_absolute():
+        board_dir = (Path.cwd() / board_dir).resolve()
+    if not board_dir.is_dir():
+        raise SystemExit(f"Board directory not found: {board_dir}")
+
+    output_dir = board_output_dir(board_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # SKiDL writes ERC logs, run logs, and backup libraries into the cwd.
+    # Keep those board-specific files inside this board's output folder.
+    os.chdir(output_dir)
+
+    configure_kicad()
+    _install_symbol_table(output_dir)
+    module = _load_board(board_dir)
+    module.build()
+
+    if args.pcb:
+        pcb_path = generate_pcb_file(board_dir, output_dir)
+        _install_footprint_table(output_dir)
+        print(f"Wrote {pcb_path}")
+        return
+
+    generate_electrical(board_dir, output_dir)
+    cmd = [str(SYSTEM_PYTHON), "-m", "skidl_pcb.generate", str(board_dir), "--pcb"]
+    subprocess.run(cmd, cwd=str(output_dir), env=_pcb_env(), check=True)
+    print(f"Generated {board_dir.name}: {output_dir}")
+
+
+if __name__ == "__main__":
+    main()

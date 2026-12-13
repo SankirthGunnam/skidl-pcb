@@ -149,17 +149,12 @@ The user is chatting from that editor and wants you to do the work.
 
 Current board: {current}
 
-Rules:
-- Stay inside /home/sanki/skidl-pcb.
-- A project is a board directory boards/<name>/ with board.py.
-- Names may use letters, digits, underscore, or hyphen. Do not use template.
-- To create a project, copy boards/template to boards/<name> if needed, write the circuit in board.py, then generate with:
-  .venv/bin/python -m skidl_pcb.generate boards/<name>
-- Place and route a simple board when you can finish it. The smoke board is the example of a finished layout.
-- Do not modify boards/smoke unless the user asks.
-- Work on the current board unless the user asks for a different project.
-- Do not explore unrelated projects.
-- Reply in plain language with a short final summary. Say the project name and what you created or changed. Do not include progress notes in the reply.
+Before any board work, read and follow AGENTS.md, .cursor/rules/skidl-pcb.mdc, and the matching skill under .cursor/skills/.
+Stay inside /home/sanki/skidl-pcb.
+Work on the current board unless the user asks for a different project.
+Do not modify boards/smoke unless the user asks.
+Do not explore unrelated projects.
+Reply in plain language with a short final summary. Say the project name and what you created or changed. Do not include progress notes in the reply.
 
 User message:
 {message}

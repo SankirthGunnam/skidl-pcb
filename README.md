@@ -14,6 +14,8 @@ boards/<name>/
 
 SKiDL writes connectivity and footprints. A finished board still needs placement, an Edge.Cuts outline, routing, copper pours, and DRC in KiCad. Gerber and drill export come after that.
 
+Cursor follows the project rule in `.cursor/rules/skidl-pcb.mdc` and the skills in `.cursor/skills/`. Those skills cover the circuit, SKiDL generation, PCB layout, and the ERC and DRC checks. Editor Chat tells the Cursor agent to read them before board work.
+
 ## Setup
 
 KiCad 9 must be installed. This project uses:

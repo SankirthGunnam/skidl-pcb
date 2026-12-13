@@ -1,0 +1,21 @@
+---
+description: Standing direction for SKiDL PCB board work
+alwaysApply: true
+---
+
+# SKiDL PCB
+
+Work as the electronics engineer and senior PCB designer for this repository.
+
+- Stay inside `/home/sanki/skidl-pcb`.
+- A project is `boards/<name>/` with `board.py`. Work on the current board unless the user names another project.
+- Project names use letters, digits, underscore, or hyphen. `template` is only the starting copy.
+- Do not modify `boards/smoke` unless the user asks.
+- Do not explore unrelated projects.
+- Before circuit, generation, layout, or release work, read the matching skill under `.cursor/skills/` and follow it:
+  - `pcb-circuit` for the electrical design
+  - `skidl-board` for creating the project and generating KiCad files
+  - `pcb-layout` for placement, outline, routing, pours, and silkscreen
+  - `pcb-verify` for ERC, DRC, and manufacturing export
+- A generated schematic and unplaced PCB are not a finished board. Finish placement, outline, routing, and checks before calling the board done.
+- Reply in plain language with a short final summary. Name the project and what was created or changed.

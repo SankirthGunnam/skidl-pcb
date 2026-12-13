@@ -1,0 +1,48 @@
+{
+  "outline": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 114.0,
+    "height": 92.0
+  },
+  "rules": {
+    "clearance": 0.2,
+    "track_width": 0.3
+  },
+  "parts": {
+    "J1": {"x": 5.5, "y": 30.0, "rotation": 0},
+    "U1": {"x": 18.0, "y": 34.0, "rotation": 0},
+    "C1": {"x": 12.0, "y": 28.0, "rotation": 90},
+    "C2": {"x": 12.0, "y": 40.0, "rotation": 90},
+    "C3": {"x": 24.0, "y": 40.0, "rotation": 90},
+    "C4": {"x": 26.5, "y": 31.5, "rotation": 0},
+    "R1": {"x": 11.0, "y": 47.0, "rotation": 0},
+    "D1": {"x": 17.5, "y": 47.0, "rotation": 0},
+    "J2": {"x": 5.5, "y": 54.0, "rotation": 0},
+    "R5": {"x": 16.5, "y": 56.0, "rotation": 0},
+    "R6": {"x": 23.5, "y": 56.0, "rotation": 0},
+    "J3": {"x": 5.5, "y": 68.0, "rotation": 0},
+    "R4": {"x": 16.5, "y": 69.0, "rotation": 0},
+    "J4": {"x": 5.5, "y": 80.0, "rotation": 0},
+    "U2": {"x": 54.0, "y": 36.0, "rotation": 0},
+    "C5": {"x": 40.0, "y": 29.0, "rotation": 0},
+    "R2": {"x": 38.0, "y": 33.5, "rotation": 0},
+    "C6": {"x": 38.0, "y": 38.5, "rotation": 0},
+    "R3": {"x": 68.0, "y": 46.5, "rotation": 0},
+    "R7": {"x": 68.0, "y": 34.0, "rotation": 0},
+    "D2": {"x": 74.5, "y": 34.0, "rotation": 0},
+    "SW1": {"x": 30.0, "y": 74.0, "rotation": 0},
+    "SW2": {"x": 42.0, "y": 74.0, "rotation": 0},
+    "K1": {"x": 88.0, "y": 28.0, "rotation": 0},
+    "R8": {"x": 74.0, "y": 40.0, "rotation": 0},
+    "Q1": {"x": 79.5, "y": 40.0, "rotation": 0},
+    "D3": {"x": 76.5, "y": 44.5, "rotation": 0},
+    "K2": {"x": 88.0, "y": 52.0, "rotation": 0},
+    "R9": {"x": 74.0, "y": 64.0, "rotation": 0},
+    "Q2": {"x": 79.5, "y": 64.0, "rotation": 0},
+    "D4": {"x": 76.5, "y": 68.5, "rotation": 0},
+    "J5": {"x": 108.0, "y": 36.0, "rotation": 0},
+    "J6": {"x": 108.0, "y": 60.0, "rotation": 0}
+  },
+  "notes": "ESP32 sits near the top with its antenna keepout clear. Power, sensors, and UART are on the left. Open and close relays are on the right."
+}

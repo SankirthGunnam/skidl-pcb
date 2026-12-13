@@ -184,23 +184,53 @@
     .side-head h2 { margin: 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
     .side { display: none; min-height: 0; overflow: auto; padding: 12px; }
     .side.active { display: block; }
-    #side-notes.active {
+    .chat-head {
+      grid-area: head;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .chat-head-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
       display: grid;
-      grid-template-rows: minmax(0, 1fr) auto;
-      padding: 0;
-      overflow: hidden;
+      place-items: center;
+      background: #243038;
+      color: var(--info);
+      font-size: 12px;
+      font-weight: 700;
+      flex: 0 0 auto;
     }
-    #side-notes .notes { overflow: auto; padding: 12px; display: grid; gap: 8px; align-content: start; }
-    #side-notes form { display: grid; gap: 8px; padding: 12px; border-top: 1px solid var(--line); position: relative; }
-    #side-notes textarea {
-      width: 100%;
-      background: var(--raised);
+    .chat-head-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
       color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    #side-notes textarea { min-height: 72px; resize: vertical; }
+    .chat-head-sub { margin: 0; font-size: 11px; color: var(--muted); }
+    #side-chat .chat-notes-head {
+      padding: 8px 12px 0;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    #side-chat .notes {
+      overflow: auto;
+      padding: 10px 12px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+      border-bottom: 1px solid var(--line);
+      max-height: 28%;
+    }
     .editor {
       min-width: 0;
       min-height: 0;
@@ -405,11 +435,7 @@
       text-transform: capitalize;
     }
     .slash-menu {
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: 100%;
-      margin-bottom: 6px;
+      position: static;
       z-index: 8;
       display: grid;
       gap: 2px;
@@ -422,7 +448,7 @@
       box-shadow: var(--shadow);
     }
     .slash-menu[hidden] { display: none; }
-    body.slash-open .sidebar, body.slash-open .panel-body { overflow: visible; }
+    body.slash-open .sidebar, body.slash-open #side-chat.active, body.slash-open .panel-body { overflow: visible; }
     body.slash-open .panel { position: relative; z-index: 6; }
     .slash-menu button {
       display: grid;
@@ -438,7 +464,7 @@
     .slash-menu button.active, .slash-menu button:hover { background: #222a32; }
     .slash-menu .cmd { color: var(--accent); font-weight: 650; }
     .slash-menu .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .composer-status { min-height: 1.2em; color: var(--muted); font-size: 12px; }
+    .composer-status { min-height: 1.2em; max-height: 3.4em; overflow: auto; color: var(--muted); font-size: 12px; }
     .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
     .project-grid { display: grid; gap: 8px; }
     .project {
@@ -474,23 +500,229 @@
     }
     #side-chat.active {
       display: grid;
-      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      grid-template-areas: "head" "notes" "log" "form";
       padding: 0;
       overflow: hidden;
+      min-width: 0;
     }
-    .chat-log { overflow: auto; padding: 12px; display: grid; gap: 8px; align-content: start; }
-    .chat-msg {
-      background: var(--raised);
+    .chat-notes-block { grid-area: notes; min-width: 0; }
+    #side-chat.notes-empty .chat-notes-block { display: none; }
+    #chat-form { grid-area: form; min-width: 0; }
+    .chat-log {
+      grid-area: log;
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      padding: 16px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--panel);
+    }
+    .chat-empty {
+      margin: auto 8px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .chat-turn { display: flex; flex-direction: column; gap: 4px; max-width: 100%; }
+    .chat-turn.user { align-items: flex-end; }
+    .chat-turn.agent { align-items: flex-start; }
+    .chat-turn, .chat-bubble { min-width: 0; }
+    .chat-bubble {
+      max-width: 95%;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    .chat-bubble p { margin: 0 0 8px; }
+    .chat-bubble p:last-child { margin-bottom: 0; }
+    .chat-bubble ul { margin: 0 0 8px; padding-left: 18px; }
+    .chat-bubble code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #12171c;
+      border-radius: 4px;
+      padding: 1px 4px;
+    }
+    .chat-code {
+      margin: 0 0 8px;
+      padding: 8px;
+      overflow: auto;
+      background: #12171c;
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 8px;
       white-space: pre-wrap;
     }
-    .chat-msg.user { border-left: 3px solid var(--accent); }
-    .chat-msg.agent { border-left: 3px solid var(--info); }
-    .chat-msg .kind { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
-    #side-chat form { padding: 12px; border-top: 1px solid var(--line); }
-    #side-chat textarea { min-height: 84px; resize: vertical; }
+    .chat-code code { background: transparent; padding: 0; }
+    .chat-turn.user .chat-bubble {
+      background: #3b2f20;
+      color: #f7f1e8;
+      border-radius: 16px 16px 4px 16px;
+    }
+    .chat-turn.agent .chat-bubble {
+      background: transparent;
+      color: var(--text);
+      padding: 0 2px;
+    }
+    .chat-turn time {
+      color: var(--muted);
+      font-size: 10px;
+      padding: 0 4px;
+    }
+    .chat-error {
+      min-width: 0;
+      max-width: 95%;
+      border: 1px solid #5c3834;
+      border-radius: 10px;
+      background: #241816;
+    }
+    .chat-error summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      color: var(--bad);
+      font-size: 12px;
+      cursor: pointer;
+      list-style: none;
+    }
+    .chat-error summary::-webkit-details-marker { display: none; }
+    .chat-error summary::before {
+      content: "";
+      width: 0;
+      height: 0;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-left: 6px solid currentColor;
+    }
+    .chat-error[open] summary::before { transform: rotate(90deg); }
+    .chat-error-body {
+      max-height: 180px;
+      overflow: auto;
+      padding: 8px 12px;
+      border-top: 1px solid #5c3834;
+      color: #f0d2cc;
+      font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .chat-wait {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 95%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--raised);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .chat-spin {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #3a4650;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: chat-spin 0.8s linear infinite;
+    }
+    @keyframes chat-spin { to { transform: rotate(360deg); } }
+    #side-chat form {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--line);
+      position: relative;
+      background: var(--panel);
+    }
+    #side-chat .composer-meta { color: var(--muted); }
+    #side-chat .composer-status { color: var(--muted); text-align: center; font-size: 10px; }
+    #chat-slash {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 100%;
+      z-index: 12;
+      display: block;
+      max-height: min(280px, 46vh);
+      margin-bottom: 6px;
+      padding: 0 0 4px;
+      overflow: auto;
+      background: #12161a;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    #chat-slash[hidden] { display: none; }
+    #chat-slash .slash-title {
+      margin: 0;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    #chat-slash button {
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr);
+      gap: 8px;
+      border-radius: 0;
+      padding: 8px 12px;
+      color: var(--text);
+    }
+    #chat-slash button.active, #chat-slash button:hover { background: #222a32; }
+    #chat-slash .cmd { color: var(--accent); }
+    #chat-slash .muted { color: var(--muted); white-space: normal; }
+    .chat-composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      background: var(--raised);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px;
+      min-width: 0;
+    }
+    .chat-composer:focus-within {
+      border-color: var(--accent);
+    }
+    #chat-slash-open, #chat-send {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+    #chat-slash-open {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    #chat-slash-open:hover { background: #222a32; color: var(--text); }
+    #side-chat textarea {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      min-height: 32px;
+      max-height: 112px;
+      resize: none;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 2px;
+      line-height: 20px;
+      overflow: auto;
+    }
+    #side-chat textarea::placeholder { color: var(--muted); }
+    #side-chat textarea:focus { outline: none; }
+    #chat-send.primary { border-radius: 50%; }
     @media (max-width: 900px) {
       body.sidebar-collapsed .workbench { grid-template-columns: 48px minmax(0, 1fr); }
       .notes-panel { grid-template-columns: 1fr; }
@@ -509,6 +741,12 @@
       .activity { grid-row: 1 / -1; }
       .sidebar { grid-column: 2; max-height: none; }
       body.sidebar-collapsed .sidebar { display: none; }
+      body.chat-open .workbench { grid-template-rows: minmax(58vh, var(--sidebar-stack)) minmax(36vh, 1fr); }
+      body.chat-open #side-chat .notes { max-height: 18%; }
+      body.chat-open #chat-slash { max-height: 180px; }
+      body.chat-open #side-chat.active,
+      body.chat-open.slash-open .sidebar,
+      body.chat-open.slash-open #side-chat.active { overflow: auto; }
       .sidebar-resizer {
         top: auto;
         right: 0;
@@ -559,12 +797,9 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="8"/></svg>
         <span class="badge" id="checks-badge" hidden>0</span>
       </button>
-      <button type="button" data-activity="notes" title="Notes" aria-label="Notes" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h9l3 3v11H6z"/><path d="M15 5v3h3"/><path d="M8 12h8M8 15h6"/></svg>
-        <span class="badge" id="notes-badge" hidden>0</span>
-      </button>
       <button type="button" data-activity="chat" title="Chat" aria-label="Chat" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H8l-3 3z"/></svg>
+        <span class="badge" id="notes-badge" hidden>0</span>
       </button>
     </nav>
 
@@ -580,7 +815,7 @@
           <button type="submit" class="primary">Create project</button>
           <div class="composer-status" id="project-status"></div>
         </form>
-        <p class="muted">Choose a board to open its KiCad views. Create a blank project here, or describe a board in Chat.</p>
+        <p class="muted">Choose a board to open its KiCad views. Create a blank project here, or type /project in Chat.</p>
         <div class="legend">
           <span class="chip sev-clean">Clean</span>
           <span class="chip sev-info">Info</span>
@@ -610,25 +845,31 @@
           <button type="button" id="open-problems">Open Problems</button>
         </section>
       </section>
-      <section class="side" id="side-notes" data-side="notes">
-        <div class="notes" id="side-notes-list"></div>
-        <form id="side-note-form">
-          <div class="composer-meta">
-            <span class="sev-chip sev-warning" id="side-note-severity">warning</span>
-            <span class="muted">Type / for commands</span>
-          </div>
-          <div class="slash-menu" id="side-slash" hidden></div>
-          <textarea id="side-note-text" maxlength="2000" placeholder="Describe an issue. /error, /warning, /info, /note"></textarea>
-          <div class="composer-status" id="side-note-status"></div>
-          <button type="submit" class="primary">Send note</button>
-        </form>
-      </section>
       <section class="side" id="side-chat" data-side="chat">
+        <div class="chat-head">
+          <span class="chat-head-avatar">C</span>
+          <div>
+            <p class="chat-head-title" id="chat-title">Chat</p>
+            <p class="chat-head-sub">Chat · type / for commands</p>
+          </div>
+        </div>
+        <div class="chat-notes-block">
+          <div class="chat-notes-head">Notes</div>
+          <div class="notes" id="chat-notes"></div>
+        </div>
         <div class="chat-log" id="chat-log"></div>
         <form id="chat-form">
-          <textarea id="chat-text" maxlength="4000" placeholder="Describe the board idea. The Cursor agent will create the project."></textarea>
+          <div class="composer-meta">
+            <span class="sev-chip sev-warning" id="chat-severity">warning</span>
+            <span class="muted">Type / for commands</span>
+          </div>
+          <div class="slash-menu" id="chat-slash" hidden></div>
+          <div class="chat-composer">
+            <button type="button" id="chat-slash-open" aria-label="Slash commands" title="Slash commands">/</button>
+            <textarea id="chat-text" maxlength="4000" rows="1" placeholder="Type / for commands"></textarea>
+            <button type="submit" class="primary" id="chat-send" aria-label="Send" title="Send">↑</button>
+          </div>
           <div class="composer-status" id="chat-status">Cursor agent is ready.</div>
-          <button type="submit" class="primary" id="chat-send">Send</button>
         </form>
       </section>
     </aside>
@@ -666,32 +907,18 @@
     <div class="panel-bar">
       <button type="button" data-panel="problems" class="active">Problems <span id="problem-count">0</span></button>
       <button type="button" data-panel="output">Output</button>
-      <button type="button" data-panel="notes">Notes <span id="note-count">0</span></button>
       <span class="panel-summary" id="panel-summary">No board selected</span>
       <button type="button" id="panel-toggle">Show</button>
     </div>
     <div class="panel-body">
       <div id="panel-problems"></div>
       <div id="panel-output" hidden></div>
-      <div id="panel-notes" class="notes-panel" hidden>
-        <div class="notes" id="notes"></div>
-        <form id="note-form">
-          <div class="composer-meta">
-            <span class="sev-chip sev-warning" id="note-severity">warning</span>
-            <span class="muted">Type / for commands</span>
-          </div>
-          <div class="slash-menu" id="note-slash" hidden></div>
-          <textarea id="note-text" maxlength="2000" placeholder="Describe an issue. /error, /warning, /info, /note"></textarea>
-          <div class="composer-status" id="note-status"></div>
-          <button type="submit" class="primary">Send note</button>
-        </form>
-      </div>
     </div>
   </footer>
 
   <script>
     const groups = ["All", "Schematic", "Board", "3D"];
-    const sideTitles = { projects: "Projects", views: "Views", checks: "Checks", notes: "Notes", chat: "Chat" };
+    const sideTitles = { projects: "Projects", views: "Views", checks: "Checks", chat: "Chat" };
     const state = {
       boards: [],
       events: [],
@@ -706,8 +933,12 @@
       noteSeverity: localStorage.getItem("pcb-note-severity") || "warning",
       noteFilter: localStorage.getItem("pcb-note-filter") || "all",
       slashIndex: 0,
-      chat: { busy: false, error: "", messages: [] },
+      chatNotice: "",
+      openErrors: {},
+      chat: { busy: false, error: "", phase: "", session_id: "", messages: [] },
       chatBusySeen: false,
+      chatSending: false,
+      chatPoll: 0,
       notes: [],
       panelOpen: localStorage.getItem("pcb-panel") === "open",
       panelTab: localStorage.getItem("pcb-panel-tab") || "problems",
@@ -727,7 +958,9 @@
       loadToken: 0,
       pan: null,
     };
+    if (state.activity === "notes") state.activity = "chat";
     if (!sideTitles[state.activity]) state.activity = "views";
+    if (state.panelTab === "notes") state.panelTab = "problems";
     if (state.editor !== "overview") state.editor = "viewer";
 
     const el = id => document.getElementById(id);
@@ -741,7 +974,9 @@
     }
 
     function currentBoard() {
-      return state.boards.find(board => board.name === state.boardName) || state.boards[0] || null;
+      const found = state.boards.find(board => board.name === state.boardName);
+      if (found || state.boardName) return found || null;
+      return state.boards[0] || null;
     }
 
     function allViews(board) {
@@ -1097,10 +1332,9 @@
       });
       const empty = state.noteFilter === "all" ? "No notes for this board yet." : "No " + state.noteFilter + " notes for this board.";
       const html = notes.map(noteMarkup).join("") || "<p class='muted'>" + empty + "</p>";
-      el("notes").innerHTML = html;
-      el("side-notes-list").innerHTML = html;
+      el("chat-notes").innerHTML = html;
+      el("side-chat").classList.toggle("notes-empty", notes.length === 0);
       const open = openNotes(state.boardName);
-      el("note-count").textContent = String(open);
       const badge = el("notes-badge");
       badge.textContent = open ? String(open) : "";
       badge.hidden = !open;
@@ -1146,7 +1380,6 @@
       });
       el("panel-problems").hidden = state.panelTab !== "problems";
       el("panel-output").hidden = state.panelTab !== "output";
-      el("panel-notes").hidden = state.panelTab !== "notes";
       el("panel-problems").innerHTML = state.problems.map((item, index) => `
         <button type="button" class="problem ${severityClass(item.severity)}" data-problem="${index}">
           <span class="sev-${severityClass(item.severity)}">${escapeHtml(item.severity)}</span>
@@ -1213,6 +1446,7 @@
     function renderChrome() {
       const board = currentBoard();
       document.body.classList.toggle("sidebar-collapsed", !state.sidebarOpen);
+      document.body.classList.toggle("chat-open", state.sidebarOpen && state.activity === "chat");
       document.body.classList.toggle("overview-mode", state.editor === "overview");
       document.querySelectorAll("[data-activity]").forEach(button => {
         const active = state.sidebarOpen && button.dataset.activity === state.activity;
@@ -1248,11 +1482,13 @@
     function renderStatus(data) {
       state.boards = data.boards || [];
       state.events = data.events || [];
-      if (!state.boards.some(board => board.name === state.boardName)) {
+      if (!state.boardName) {
         state.boardName = state.boards[0] ? state.boards[0].name : "";
       }
-      el("board").innerHTML = state.boards.map(board =>
-        `<option value="${escapeHtml(board.name)}" ${board.name === state.boardName ? "selected" : ""}>${escapeHtml(board.name)}</option>`
+      const boardNames = state.boards.map(board => board.name);
+      if (state.boardName && !boardNames.includes(state.boardName)) boardNames.unshift(state.boardName);
+      el("board").innerHTML = boardNames.map(name =>
+        `<option value="${escapeHtml(name)}" ${name === state.boardName ? "selected" : ""}>${escapeHtml(name)}</option>`
       ).join("") || "<option>none</option>";
 
       const age = data.checked_at ? Math.max(0, (Date.now() - Date.parse(data.checked_at)) / 1000) : null;
@@ -1302,30 +1538,139 @@
       }
     }
 
+    function chatStatusText() {
+      if (state.chatNotice && !(state.chatSending || state.chat.busy)) return state.chatNotice;
+      if (state.chatSending || state.chat.busy) {
+        if (state.chat.phase === "thinking") return "Cursor agent is thinking…";
+        if (state.chat.phase === "replying") return "Cursor agent is replying…";
+        return "Cursor agent is working…";
+      }
+      if (state.chat.error) return state.chat.error.length > 90 ? "Cursor agent failed." : state.chat.error;
+      if (state.chat.session_id) return "Cursor agent is ready for this project.";
+      return "Cursor agent is ready.";
+    }
+
+    function inlineChat(text) {
+      return text
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    }
+
+    function formatChatText(text) {
+      const escaped = escapeHtml(text || "");
+      const blocks = [];
+      const source = escaped.replace(/```([\s\S]*?)```/g, (_, code) => {
+        const token = "@@CODE" + blocks.length + "@@";
+        blocks.push("<pre class='chat-code'><code>" + code.replace(/^\n/, "") + "</code></pre>");
+        return token;
+      });
+      const html = source.split(/\n{2,}/).map(part => {
+        const lines = part.split("\n");
+        const list = lines.length > 0 && lines.every(line => !line.trim() || /^\s*[-*]\s+/.test(line));
+        if (list) {
+          return "<ul>" + lines.filter(line => line.trim()).map(line => "<li>" + inlineChat(line.replace(/^\s*[-*]\s+/, "")) + "</li>").join("") + "</ul>";
+        }
+        return "<p>" + lines.map(inlineChat).join("<br>") + "</p>";
+      }).join("");
+      return blocks.reduce((out, block, index) => out.replace("@@CODE" + index + "@@", block), html);
+    }
+
+    function chatClock(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+
+    function isChatError(message) {
+      if (!message || message.role === "user" || message.partial) return false;
+      const text = String(message.text || "");
+      return /^(Cursor agent failed|Cursor agent stopped|Cursor agent returned|Cursor agent timed)/i.test(text)
+        || /timed out after \d+ seconds/i.test(text);
+    }
+
+    function errorTitle(text) {
+      if (/timed out/i.test(text)) return "Timed out";
+      if (/stopped before/i.test(text)) return "Stopped";
+      return "Cursor agent failed";
+    }
+
+    function chatError(message, index) {
+      const id = state.boardName + ":" + index + ":" + (message.at || "");
+      const text = String(message.text || "");
+      const open = state.openErrors[id] ? " open" : "";
+      return `<details class="chat-error" data-error="${escapeHtml(id)}"${open}>
+        <summary>Error · ${escapeHtml(errorTitle(text))}</summary>
+        <div class="chat-error-body">${escapeHtml(text)}</div>
+      </details>`;
+    }
+
+    function chatTurn(message, index) {
+      const user = message.role === "user";
+      const text = message.text || (message.partial ? "…" : "");
+      const when = escapeHtml(message.at || "");
+      const clock = escapeHtml(chatClock(message.at));
+      if (user) {
+        return `<article class="chat-turn user">
+          <div class="chat-bubble">${formatChatText(text)}</div>
+          <time datetime="${when}" title="${when}">${clock}</time>
+        </article>`;
+      }
+      const body = isChatError(message) ? chatError(message, index) : `<div class="chat-bubble">${formatChatText(text)}</div>`;
+      return `<article class="chat-turn agent">
+        ${body}
+        <time datetime="${when}" title="${when}">${clock}</time>
+      </article>`;
+    }
+
     function renderChat() {
       const log = el("chat-log");
+      const stick = !log.dataset.ready || log.scrollHeight - log.scrollTop - log.clientHeight < 48;
       const messages = state.chat.messages || [];
-      log.innerHTML = messages.map(message => `
-        <article class="chat-msg ${message.role === "user" ? "user" : "agent"}">
-          <div class="kind">${message.role === "user" ? "You" : "Cursor agent"} · ${escapeHtml(message.at || "")}</div>
-          <div>${escapeHtml(message.text || "")}</div>
-        </article>`).join("") || "<p class='muted'>Describe a board idea. The Cursor agent will create the project.</p>";
-      log.scrollTop = log.scrollHeight;
-      el("chat-send").disabled = !!state.chat.busy;
-      el("chat-status").textContent = state.chat.busy
-        ? "Cursor agent is working…"
-        : (state.chat.error || "Cursor agent is ready.");
+      const lastMessage = messages[messages.length - 1];
+      const waiting = (state.chat.busy || state.chatSending) && (!lastMessage || lastMessage.role === "user" || !lastMessage.partial);
+      const turns = messages.map(chatTurn).join("");
+      const looseError = state.chat.error && !messages.some(message => String(message.text || "") === state.chat.error)
+        ? chatError({ text: state.chat.error, at: "status" }, "status")
+        : "";
+      const thinking = waiting ? `<article class="chat-turn agent">
+        <div class="chat-wait" aria-label="Cursor is working"><span class="chat-spin" aria-hidden="true"></span> Cursor is working…</div>
+      </article>` : "";
+      log.innerHTML = turns || thinking || looseError
+        ? turns + looseError + thinking
+        : "<p class='chat-empty'>Ask about this project. Type / for commands.</p>";
+      log.dataset.ready = "1";
+      if (stick) log.scrollTop = log.scrollHeight;
+      el("chat-title").textContent = state.boardName || "Chat";
+      el("chat-send").disabled = false;
+      if (!el("chat-slash") || el("chat-slash").hidden) el("chat-status").textContent = chatStatusText();
     }
 
     async function loadChat() {
-      const response = await fetch("/api/chat", { cache: "no-store" });
+      if (state.chatSending) return;
+      const board = state.boardName;
+      const query = board ? "?board=" + encodeURIComponent(board) : "";
+      const response = await fetch("/api/chat" + query, { cache: "no-store" });
       if (!response.ok) return;
       const chat = await response.json();
+      if (board !== state.boardName) return;
       const finished = state.chatBusySeen && !chat.busy;
       state.chat = chat;
       state.chatBusySeen = !!chat.busy;
       renderChat();
+      if (chat.busy) watchChat();
       if (finished) await refreshBoardsAfterChat();
+    }
+
+    function watchChat() {
+      if (state.chatPoll) return;
+      state.chatPoll = window.setInterval(async () => {
+        if (!state.chat.busy && !state.chatSending) {
+          window.clearInterval(state.chatPoll);
+          state.chatPoll = 0;
+          return;
+        }
+        await loadChat();
+      }, 400);
     }
 
     async function refreshBoardsAfterChat() {
@@ -1346,6 +1691,8 @@
     function openBoard(name) {
       state.boardName = name;
       localStorage.setItem("pcb-board", state.boardName);
+      state.chatBusySeen = false;
+      state.chat = { busy: false, error: "", phase: "", session_id: "", messages: [] };
       state.activity = "views";
       state.sidebarOpen = true;
       localStorage.setItem("pcb-activity", state.activity);
@@ -1368,30 +1715,28 @@
       { name: "done", hint: "Show done notes" },
       { name: "all", hint: "Show every note" },
       { name: "help", hint: "List commands" },
+      { name: "project", hint: "Create a project" },
     ];
     const severities = new Set(["error", "warning", "info", "note"]);
     if (!severities.has(state.noteSeverity)) state.noteSeverity = "warning";
     if (!["all", "open", "done"].includes(state.noteFilter)) state.noteFilter = "all";
 
     function composerIds(kind) {
-      return kind === "side"
-        ? { text: "side-note-text", menu: "side-slash", chip: "side-note-severity", status: "side-note-status" }
-        : { text: "note-text", menu: "note-slash", chip: "note-severity", status: "note-status" };
+      return { text: "chat-text", menu: "chat-slash", chip: "chat-severity", status: "chat-status" };
     }
 
     function setNoteSeverity(severity) {
       if (!severities.has(severity)) return;
       state.noteSeverity = severity;
       localStorage.setItem("pcb-note-severity", severity);
-      ["side-note-severity", "note-severity"].forEach(id => {
-        const chip = el(id);
-        chip.textContent = severity;
-        chip.className = "sev-chip sev-" + severity;
-      });
+      const chip = el("chat-severity");
+      chip.textContent = severity;
+      chip.className = "sev-chip sev-" + severity;
     }
 
     function setNoteStatus(kind, message) {
-      el(composerIds(kind).status).textContent = message || "";
+      state.chatNotice = message || "";
+      el(composerIds(kind).status).textContent = state.chatNotice;
     }
 
     function slashQuery(text) {
@@ -1423,7 +1768,7 @@
       state.slashIndex = Math.max(0, Math.min(state.slashIndex, items.length - 1));
       menu.hidden = false;
       document.body.classList.add("slash-open");
-      menu.innerHTML = items.map((command, index) => `
+      menu.innerHTML = "<p class='slash-title'>Commands</p>" + items.map((command, index) => `
         <button type="button" class="${index === state.slashIndex ? "active" : ""}" data-slash="${escapeHtml(command.name)}" data-composer="${kind}">
           <span class="cmd">/${escapeHtml(command.name)}</span>
           <span class="muted">${escapeHtml(command.hint)}</span>
@@ -1431,10 +1776,9 @@
     }
 
     function closeSlashMenus() {
-      ["side-slash", "note-slash"].forEach(id => {
-        el(id).hidden = true;
-        el(id).replaceChildren();
-      });
+      const menu = el("chat-slash");
+      menu.hidden = true;
+      menu.replaceChildren();
       document.body.classList.remove("slash-open");
     }
 
@@ -1463,6 +1807,9 @@
         field.value = rest;
         closeSlashMenus();
         return sendNote(kind);
+      } else if (name === "project") {
+        field.value = rest ? "/project " + rest : "/project ";
+        setNoteStatus(kind, "Add a project name, then send.");
       } else {
         setNoteStatus(kind, "Unknown command. Type /help.");
         return;
@@ -1477,10 +1824,35 @@
       return { command: match[1].toLowerCase(), text: (match[2] || "").trim() };
     }
 
+    async function createProjectFromChat(name) {
+      const response = await fetch("/api/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      if (!response.ok) {
+        setNoteStatus("chat", await response.text());
+        return;
+      }
+      el("chat-text").value = "";
+      openBoard(name);
+      setActivity("chat");
+      setNoteStatus("chat", "Created " + name + ". This project has its own Cursor session.");
+      closeSlashMenus();
+    }
+
     async function sendNote(kind) {
       const ids = composerIds(kind);
       const field = el(ids.text);
       const parsed = parseDraft(field.value);
+      if (parsed.command === "project") {
+        if (!parsed.text) {
+          setNoteStatus(kind, "Use /project name.");
+          return;
+        }
+        await createProjectFromChat(parsed.text);
+        return;
+      }
       if (parsed.command) {
         if (severities.has(parsed.command) && parsed.text) {
           setNoteSeverity(parsed.command);
@@ -1516,7 +1888,15 @@
     function bindComposer(kind) {
       const ids = composerIds(kind);
       const field = el(ids.text);
+      el("chat-slash-open").addEventListener("click", () => {
+        field.value = "/";
+        field.focus();
+        state.slashIndex = 0;
+        renderSlashMenu(kind);
+      });
       field.addEventListener("input", () => {
+        field.style.height = "32px";
+        field.style.height = Math.min(112, Math.max(32, field.scrollHeight)) + "px";
         state.slashIndex = 0;
         renderSlashMenu(kind);
       });
@@ -1537,7 +1917,7 @@
           closeSlashMenus();
         } else if (event.key === "Enter" && !event.shiftKey) {
           event.preventDefault();
-          sendNote(kind);
+          el("chat-form").requestSubmit();
         }
       });
     }
@@ -1660,14 +2040,6 @@
       renderPanel();
       if (state.editor === "viewer" && state.fitted) fitView();
     });
-    el("note-form").addEventListener("submit", event => {
-      event.preventDefault();
-      sendNote("panel").then(() => openPanel("notes"));
-    });
-    el("side-note-form").addEventListener("submit", event => {
-      event.preventDefault();
-      sendNote("side");
-    });
     el("project-form").addEventListener("submit", async event => {
       event.preventDefault();
       const name = el("project-name").value.trim();
@@ -1686,30 +2058,69 @@
     });
     el("chat-form").addEventListener("submit", async event => {
       event.preventDefault();
-      const message = el("chat-text").value.trim();
-      if (!message || state.chat.busy) return;
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, board: state.boardName }),
-      });
-      if (!response.ok) {
-        el("chat-status").textContent = await response.text();
+      const parsed = parseDraft(el("chat-text").value);
+      if (parsed.command) {
+        await sendNote("chat");
         return;
       }
+      const message = el("chat-text").value.trim();
+      if (!message) {
+        setNoteStatus("chat", "Write a message first.");
+        return;
+      }
+      if (state.chat.busy || state.chatSending) {
+        setNoteStatus("chat", "Cursor agent is still working on this project.");
+        return;
+      }
+      const board = state.boardName;
+      state.chatNotice = "";
+      state.chatSending = true;
+      state.chat = {
+        ...state.chat,
+        busy: true,
+        error: "",
+        phase: "starting",
+        messages: [...(state.chat.messages || []), { role: "user", text: message, at: new Date().toISOString() }],
+      };
       el("chat-text").value = "";
-      state.chat = await response.json();
-      state.chatBusySeen = !!state.chat.busy;
       renderChat();
-    });
-    el("chat-text").addEventListener("keydown", event => {
-      if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        el("chat-form").requestSubmit();
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message, board }),
+        });
+        state.chatSending = false;
+        if (!response.ok) {
+          state.chat.busy = false;
+          state.chat.error = await response.text();
+          state.chat.messages = (state.chat.messages || []).slice(0, -1);
+          el("chat-text").value = message;
+          setNoteStatus("chat", state.chat.error);
+          renderChat();
+          return;
+        }
+        if (board === state.boardName) {
+          state.chat = await response.json();
+          state.chatBusySeen = !!state.chat.busy;
+          renderChat();
+          if (state.chat.busy) watchChat();
+        }
+      } catch (error) {
+        state.chatSending = false;
+        state.chat.busy = false;
+        state.chat.messages = (state.chat.messages || []).slice(0, -1);
+        el("chat-text").value = message;
+        setNoteStatus("chat", "The message was not sent.");
+        renderChat();
       }
     });
-    bindComposer("side");
-    bindComposer("panel");
+    bindComposer("chat");
+    el("chat-log").addEventListener("toggle", event => {
+      const details = event.target.closest ? event.target.closest("details.chat-error") : null;
+      if (!details || !details.dataset.error) return;
+      state.openErrors[details.dataset.error] = details.open;
+    }, true);
     setNoteSeverity(state.noteSeverity);
     document.body.addEventListener("click", event => {
       const command = event.target.closest("[data-slash]");

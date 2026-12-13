@@ -462,7 +462,17 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, json.dumps(STATE.snapshot()).encode(), "application/json")
             return
         if path == "/api/chat":
-            self._send(200, json.dumps(chat_snapshot()).encode(), "application/json")
+            query = urlparse(self.path).query
+            board = ""
+            for part in query.split("&"):
+                if part.startswith("board="):
+                    board = unquote(part.split("=", 1)[1])
+            try:
+                chat = chat_snapshot(board)
+            except ValueError as exc:
+                self._send(400, str(exc).encode(), "text/plain")
+                return
+            self._send(200, json.dumps(chat).encode(), "application/json")
             return
         if path == "/api/feedback":
             query = urlparse(self.path).query

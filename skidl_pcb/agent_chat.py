@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
+import re
+import signal
 import subprocess
 import threading
 from datetime import datetime, timezone
@@ -12,12 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CHAT_PATH = ROOT / ".watch" / "chat.json"
 AGENT_VERSIONS = Path.home() / ".local" / "share" / "cursor-agent" / "versions"
 LOCK = threading.Lock()
-STATE = {
-    "session_id": "",
-    "busy": False,
-    "error": "",
-    "messages": [],
-}
+SESSIONS: dict[str, dict] = {}
+BOARD_NAME = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")
+AGENT_TIMEOUT = 1800
 
 
 def _now() -> str:
@@ -36,6 +36,33 @@ def agent_binary() -> Path:
     return versions[-1] / "cursor-agent"
 
 
+def session_key(board: str) -> str:
+    name = str(board or "").strip()
+    if not name:
+        return "_workspace"
+    if name == "template" or any(char not in BOARD_NAME for char in name):
+        raise ValueError("Unknown project.")
+    return name
+
+
+def _blank() -> dict:
+    return {
+        "session_id": "",
+        "busy": False,
+        "error": "",
+        "phase": "",
+        "messages": [],
+    }
+
+
+def _session(key: str) -> dict:
+    session = SESSIONS.get(key)
+    if session is None:
+        session = _blank()
+        SESSIONS[key] = session
+    return session
+
+
 def _load() -> None:
     if not CHAT_PATH.is_file():
         return
@@ -45,32 +72,72 @@ def _load() -> None:
         return
     if not isinstance(data, dict):
         return
-    STATE["session_id"] = str(data.get("session_id") or "")
-    STATE["messages"] = data.get("messages") if isinstance(data.get("messages"), list) else []
-    STATE["error"] = str(data.get("error") or "")
-    STATE["busy"] = False
+    raw = data.get("sessions")
+    if isinstance(raw, dict):
+        for key, value in raw.items():
+            if not isinstance(value, dict):
+                continue
+            session = _blank()
+            session["session_id"] = str(value.get("session_id") or "")
+            session["error"] = str(value.get("error") or "")
+            session["messages"] = value.get("messages") if isinstance(value.get("messages"), list) else []
+            SESSIONS[str(key)] = session
+        return
+    session = _blank()
+    session["session_id"] = str(data.get("session_id") or "")
+    session["messages"] = data.get("messages") if isinstance(data.get("messages"), list) else []
+    session["error"] = str(data.get("error") or "")
+    SESSIONS[_legacy_key(data)] = session
+
+
+def _legacy_key(data: dict) -> str:
+    blob = str(data.get("error") or "")
+    for message in data.get("messages") or []:
+        if isinstance(message, dict):
+            blob += "\n" + str(message.get("text") or "")
+    match = re.search(r"Current board: ([A-Za-z0-9_-]+)", blob)
+    if not match:
+        return "_workspace"
+    name = match.group(1)
+    if name != "template" and (ROOT / "boards" / name / "board.py").is_file():
+        return name
+    return "_workspace"
 
 
 def _save() -> None:
     CHAT_PATH.parent.mkdir(parents=True, exist_ok=True)
     payload = {
-        "session_id": STATE["session_id"],
-        "busy": STATE["busy"],
-        "error": STATE["error"],
-        "messages": STATE["messages"],
+        "sessions": {
+            key: {
+                "session_id": session["session_id"],
+                "busy": session["busy"],
+                "error": session["error"],
+                "phase": session["phase"],
+                "messages": session["messages"],
+            }
+            for key, session in SESSIONS.items()
+        }
     }
     temporary = CHAT_PATH.with_suffix(".tmp")
     temporary.write_text(json.dumps(payload, indent=2) + "\n")
     temporary.replace(CHAT_PATH)
 
 
-def snapshot() -> dict:
+def snapshot(board: str = "") -> dict:
+    key = session_key(board)
     with LOCK:
+        session = _session(key)
         return {
-            "session_id": STATE["session_id"],
-            "busy": STATE["busy"],
-            "error": STATE["error"],
-            "messages": list(STATE["messages"]),
+            "board": "" if key == "_workspace" else key,
+            "session_id": session["session_id"],
+            "busy": session["busy"],
+            "error": session["error"],
+            "phase": session["phase"],
+            "messages": list(session["messages"]),
+            "sessions": {
+                name: {"busy": item["busy"], "session_id": item["session_id"]}
+                for name, item in SESSIONS.items()
+            },
         }
 
 
@@ -90,6 +157,7 @@ Rules:
   .venv/bin/python -m skidl_pcb.generate boards/<name>
 - Place and route a simple board when you can finish it. The smoke board is the example of a finished layout.
 - Do not modify boards/smoke unless the user asks.
+- Work on the current board unless the user asks for a different project.
 - Do not explore unrelated projects.
 - Reply in plain language with a short final summary. Say the project name and what you created or changed. Do not include progress notes in the reply.
 
@@ -98,7 +166,121 @@ User message:
 """
 
 
-def _run_agent(message: str, board: str) -> None:
+def _assistant_text(event: dict) -> str:
+    message = event.get("message")
+    if isinstance(message, str):
+        return message
+    if isinstance(message, dict):
+        content = message.get("content")
+        if isinstance(content, str):
+            return content
+        if isinstance(content, list):
+            parts = []
+            for item in content:
+                if isinstance(item, dict) and item.get("type") == "text":
+                    parts.append(str(item.get("text") or ""))
+                elif isinstance(item, str):
+                    parts.append(item)
+            return "".join(parts)
+    return str(event.get("text") or "")
+
+
+def _open_partial(session: dict) -> dict | None:
+    messages = session["messages"]
+    if messages and messages[-1].get("role") == "agent" and messages[-1].get("partial"):
+        return messages[-1]
+    return None
+
+
+def _close_partial(session: dict) -> None:
+    partial = _open_partial(session)
+    if partial is not None:
+        partial.pop("partial", None)
+
+
+def _set_partial(session: dict, text: str) -> None:
+    if not text:
+        return
+    current = _open_partial(session)
+    if current is not None:
+        current["text"] = text
+        current["at"] = _now()
+        return
+    session["messages"].append({"role": "agent", "text": text, "at": _now(), "partial": True})
+
+
+def _turn_agent_texts(session: dict) -> list[str]:
+    texts: list[str] = []
+    for message in reversed(session["messages"]):
+        if message.get("role") == "user":
+            break
+        if message.get("role") == "agent":
+            text = str(message.get("text") or "")
+            if text:
+                texts.append(text)
+    texts.reverse()
+    return texts
+
+
+def _joined_replies(text: str, texts: list[str]) -> bool:
+    if len(texts) < 2 or not text:
+        return False
+    compact = "".join(text.split())
+    return text in {"".join(texts), "\n".join(texts), "\n\n".join(texts), " ".join(texts)} or compact == "".join("".join(texts).split())
+
+
+def _merge_assistant(session: dict, text: str, delta: bool) -> str:
+    if not text:
+        return ""
+    current = _open_partial(session)
+    if delta:
+        if current is None:
+            _set_partial(session, text)
+            return text
+        previous = str(current.get("text") or "")
+        if text == previous:
+            merged = previous
+        elif text.startswith(previous) and len(text) > len(previous):
+            merged = text
+        else:
+            merged = previous + text
+        _set_partial(session, merged)
+        return merged
+    if current is not None:
+        current["text"] = text
+        current["at"] = _now()
+        current.pop("partial", None)
+        return text
+    messages = session["messages"]
+    if messages and messages[-1].get("role") == "agent" and messages[-1].get("text") == text:
+        return text
+    messages.append({"role": "agent", "text": text, "at": _now()})
+    return text
+
+
+def _finish(key: str, reply: str, error: str = "") -> None:
+    with LOCK:
+        session = _session(key)
+        messages = session["messages"]
+        current = _open_partial(session)
+        joined = _joined_replies(reply, _turn_agent_texts(session))
+        if current is not None:
+            previous = str(current.get("text") or "")
+            if reply and not joined and (reply == previous or reply.startswith(previous) or previous.startswith(reply)):
+                current["text"] = reply
+                current["at"] = _now()
+            current.pop("partial", None)
+        elif reply and not joined and not (messages and messages[-1].get("role") == "agent" and messages[-1].get("text") == reply):
+            messages.append({"role": "agent", "text": reply, "at": _now()})
+        session["busy"] = False
+        session["phase"] = ""
+        session["error"] = error
+        _save()
+
+
+def _run_agent(key: str, message: str, board: str) -> None:
+    process = None
+    timer = None
     try:
         binary = agent_binary()
         command = [
@@ -107,50 +289,114 @@ def _run_agent(message: str, board: str) -> None:
             "--trust",
             "--force",
             "--output-format",
-            "json",
+            "stream-json",
+            "--stream-partial-output",
             "--workspace",
             str(ROOT),
         ]
-        session_id = STATE["session_id"]
+        with LOCK:
+            session_id = _session(key)["session_id"]
         if session_id:
             command.extend(["--resume", session_id])
         command.append(_prompt(message, board))
-        completed = subprocess.run(
+        process = subprocess.Popen(
             command,
             cwd=ROOT,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
-            timeout=900,
-            check=False,
+            bufsize=1,
+            start_new_session=True,
         )
-        text = (completed.stdout or "").strip()
+        stderr_text: list[str] = []
+
+        def _read_stderr() -> None:
+            if process.stderr is not None:
+                stderr_text.append(process.stderr.read())
+
+        stderr_thread = threading.Thread(target=_read_stderr, name=f"pcb-chat-err-{key}", daemon=True)
+        stderr_thread.start()
+
+        def _stop() -> None:
+            if process and process.poll() is None:
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except OSError:
+                    process.kill()
+
+        timer = threading.Timer(AGENT_TIMEOUT, _stop)
+        timer.daemon = True
+        timer.start()
         reply = ""
-        if text:
+        error = ""
+        assert process.stdout is not None
+        for line in process.stdout:
+            line = line.strip()
+            if not line:
+                continue
             try:
-                payload = json.loads(text.splitlines()[-1])
+                event = json.loads(line)
             except json.JSONDecodeError:
-                payload = None
-            if isinstance(payload, dict):
-                reply = str(payload.get("result") or "").strip()
-                session = str(payload.get("session_id") or "")
-                if session:
-                    STATE["session_id"] = session
-                if payload.get("is_error"):
-                    STATE["error"] = reply or "Cursor agent returned an error."
+                continue
+            if not isinstance(event, dict):
+                continue
+            session_id = str(event.get("session_id") or "")
+            kind = str(event.get("type") or "")
+            with LOCK:
+                session = _session(key)
+                if session_id:
+                    session["session_id"] = session_id
+                if kind == "thinking":
+                    session["phase"] = "thinking"
+                    _close_partial(session)
+                elif kind == "assistant":
+                    text = _assistant_text(event)
+                    if text:
+                        session["phase"] = "replying"
+                        reply = _merge_assistant(session, text, "timestamp_ms" in event)
+                elif kind in {"tool_call", "tool_result", "tool"} or kind.startswith("tool"):
+                    _close_partial(session)
+                elif kind == "result":
+                    final = str(event.get("result") or reply).strip()
+                    if final:
+                        reply = final
+                        current = _open_partial(session)
+                        last = session["messages"][-1] if session["messages"] else None
+                        previous = str(current.get("text") or "") if current is not None else ""
+                        if _joined_replies(final, _turn_agent_texts(session)):
+                            _close_partial(session)
+                        elif current is not None and (final == previous or final.startswith(previous) or previous.startswith(final)):
+                            current["text"] = final
+                            current["at"] = _now()
+                            current.pop("partial", None)
+                        elif not (last and last.get("role") == "agent" and last.get("text") == final):
+                            _close_partial(session)
+                            session["messages"].append({"role": "agent", "text": final, "at": _now()})
+                        else:
+                            _close_partial(session)
+                    else:
+                        _close_partial(session)
+                    if event.get("is_error"):
+                        error = reply or "Cursor agent returned an error."
+                _save()
+        stderr_thread.join(timeout=2)
+        stderr = "".join(stderr_text).strip()
+        code = process.wait()
+        if timer is not None:
+            timer.cancel()
+        if code and code < 0 and not reply:
+            error = "Cursor agent stopped before it replied."
+        elif code and not error:
+            error = (stderr.splitlines()[-1] if stderr else "") or "Cursor agent returned an error."
         if not reply:
-            reply = (completed.stderr or text or "Cursor agent returned no reply.").strip()
-        if completed.returncode != 0 and not STATE["error"]:
-            STATE["error"] = reply
-        with LOCK:
-            STATE["messages"].append({"role": "agent", "text": reply, "at": _now()})
-            STATE["busy"] = False
-            _save()
+            reply = error or "Cursor agent returned no reply."
+        _finish(key, reply, error)
     except Exception as exc:
-        with LOCK:
-            STATE["error"] = str(exc)
-            STATE["messages"].append({"role": "agent", "text": f"Cursor agent failed: {exc}", "at": _now()})
-            STATE["busy"] = False
-            _save()
+        if process and process.poll() is None:
+            process.kill()
+        if timer is not None:
+            timer.cancel()
+        _finish(key, f"Cursor agent failed: {exc}", str(exc))
 
 
 def start_message(message: str, board: str = "") -> dict:
@@ -159,16 +405,19 @@ def start_message(message: str, board: str = "") -> dict:
         raise ValueError("Write a message first.")
     if len(text) > 4000:
         raise ValueError("Message is too long.")
+    key = session_key(board)
     with LOCK:
-        if STATE["busy"]:
-            raise RuntimeError("Cursor agent is already working.")
-        STATE["busy"] = True
-        STATE["error"] = ""
-        STATE["messages"].append({"role": "user", "text": text, "at": _now()})
+        session = _session(key)
+        if session["busy"]:
+            raise RuntimeError("Cursor agent is already working on this project.")
+        session["busy"] = True
+        session["error"] = ""
+        session["phase"] = "starting"
+        session["messages"].append({"role": "user", "text": text, "at": _now()})
         _save()
-    thread = threading.Thread(target=_run_agent, args=(text, board), name="pcb-chat", daemon=True)
+    thread = threading.Thread(target=_run_agent, args=(key, text, key if key != "_workspace" else ""), name=f"pcb-chat-{key}", daemon=True)
     thread.start()
-    return snapshot()
+    return snapshot(board)
 
 
 _load()

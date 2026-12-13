@@ -1,0 +1,27 @@
+{
+  "outline": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 58.0,
+    "height": 44.0
+  },
+  "rules": {
+    "clearance": 0.2,
+    "track_width": 0.25
+  },
+  "parts": {
+    "J1": {"x": 4.0, "y": 5.0, "rotation": 0},
+    "U2": {"x": 14.0, "y": 8.0, "rotation": 0},
+    "C1": {"x": 8.0, "y": 16.0, "rotation": 90},
+    "C2": {"x": 15.2, "y": 16.2, "rotation": 90},
+    "C3": {"x": 22.5, "y": 10.4, "rotation": 0},
+    "U1": {"x": 31.0, "y": 16.5, "rotation": 0},
+    "R1": {"x": 22.5, "y": 23.0, "rotation": 0},
+    "SW1": {"x": 22.5, "y": 28.2, "rotation": 0},
+    "R2": {"x": 39.5, "y": 17.5, "rotation": 0},
+    "D1": {"x": 39.5, "y": 21.8, "rotation": 0},
+    "J2": {"x": 53.0, "y": 5.0, "rotation": 0},
+    "J3": {"x": 6.0, "y": 38.0, "rotation": 90}
+  },
+  "notes": "Power on the left, MCU in the center, SWD on the right, GPIO header along the bottom."
+}

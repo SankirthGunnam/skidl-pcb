@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+PREVIEW_DIR = ROOT / "previews"
 
 
 def directory_writable(directory: Path) -> bool:
@@ -91,8 +92,15 @@ def _read_json(path: Path) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
+def _report_file(name: str, filename: str) -> Path:
+    live = WATCH_DIR / name / filename
+    if live.is_file():
+        return live
+    return PREVIEW_DIR / name / filename
+
+
 def _drc_findings(name: str) -> list[dict]:
-    data = _read_json(WATCH_DIR / name / "drc.json") or {}
+    data = _read_json(_report_file(name, "drc.json")) or {}
     findings = []
     for item in data.get("violations") or []:
         findings.append({
@@ -110,7 +118,7 @@ def _drc_findings(name: str) -> list[dict]:
 
 
 def _erc_findings(name: str) -> list[dict]:
-    data = _read_json(WATCH_DIR / name / "erc.json") or {}
+    data = _read_json(_report_file(name, "erc.json")) or {}
     findings = []
     for sheet in data.get("sheets") or []:
         for item in sheet.get("violations") or []:
@@ -285,6 +293,73 @@ def _view(board: str, path: Path, title: str) -> dict | None:
     }
 
 
+def _views_empty(views: dict | None) -> bool:
+    if not views:
+        return True
+    return not any(views.get(key) for key in ("schematic", "pcb_2d", "pcb_3d"))
+
+
+def saved_views(name: str) -> dict:
+    folder = PREVIEW_DIR / name
+    schematic = []
+    if folder.is_dir():
+        sheets = sorted(
+            folder.glob("schematic-*.svg"),
+            key=lambda path: (path.stem != f"schematic-{name}", path.name),
+        )
+        for svg in sheets:
+            title = "Schematic" if svg.stem == f"schematic-{name}" else f"Schematic · {svg.stem.removeprefix('schematic-' + name + '-')}"
+            item = _view(name, svg, title)
+            if item:
+                schematic.append(item)
+    plots = (
+        ("pcb-front.svg", "PCB front"),
+        ("pcb-back.svg", "PCB back"),
+        ("pcb-copper.svg", "PCB copper"),
+    )
+    pcb_2d = []
+    for filename, title in plots:
+        item = _view(name, folder / filename, title)
+        if item:
+            pcb_2d.append(item)
+    renders = (
+        ("pcb-3d-top.png", "3D top"),
+        ("pcb-3d-bottom.png", "3D bottom"),
+        ("pcb-3d-iso.png", "3D angled"),
+    )
+    pcb_3d = []
+    for filename, title in renders:
+        item = _view(name, folder / filename, title)
+        if item:
+            pcb_3d.append(item)
+    return {"schematic": schematic, "pcb_2d": pcb_2d, "pcb_3d": pcb_3d}
+
+
+def _saved_checks(name: str) -> dict:
+    drc = _read_json(_report_file(name, "drc.json"))
+    erc = _read_json(_report_file(name, "erc.json"))
+    violations = None if drc is None else len(drc.get("violations") or [])
+    unconnected = None if drc is None else len(drc.get("unconnected_items") or [])
+    errors = warnings = None
+    if erc is not None:
+        errors = warnings = 0
+        for sheet in erc.get("sheets") or []:
+            for violation in sheet.get("violations") or []:
+                if str(violation.get("severity", "")).lower() == "error":
+                    errors += 1
+                else:
+                    warnings += 1
+    return {
+        "drc_violations": violations,
+        "unconnected": unconnected,
+        "drc_ok": drc is not None and not violations and not unconnected,
+        "drc_error": None if drc is not None else "DRC report missing",
+        "erc_errors": errors,
+        "erc_warnings": warnings,
+        "erc_error": None if erc is not None else "ERC report missing",
+    }
+
+
 def _export_views(board_dir: Path, out_dir: Path) -> dict:
     name = board_dir.name
     pcb = board_dir / "kicad" / f"{name}.kicad_pcb"
@@ -417,6 +492,8 @@ def check_boards(force: bool = False) -> None:
                 "errors": None, "warnings": None, "error": "schematic missing",
             }
             views = _export_views(board_dir, out_dir)
+            if _views_empty(views):
+                views = saved_views(name)
             current.update({
                 "drc_violations": drc["violations"],
                 "unconnected": drc["unconnected"],
@@ -439,17 +516,18 @@ def check_boards(force: bool = False) -> None:
             else:
                 _append_event("board files changed · " + summary)
         elif not pcb.is_file():
+            checks = _saved_checks(name)
+            views = saved_views(name)
             current.update({
-                "drc_violations": None,
-                "unconnected": None,
-                "drc_ok": False,
-                "erc_errors": None,
-                "erc_warnings": None,
-                "views": {"schematic": [], "pcb_2d": [], "pcb_3d": []},
+                **checks,
+                "views": views,
                 "checked_at": _now(),
             })
             if previous != fingerprint:
-                _append_event(f"{name}: PCB is missing")
+                if _views_empty(views):
+                    _append_event(f"{name}: PCB is missing")
+                else:
+                    _append_event(f"{name}: showing saved board views")
         STATE.fingerprints[name] = fingerprint
         results[name] = current
 

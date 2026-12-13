@@ -1,0 +1,135 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-13T12:33:23+0000",
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "9.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/ef91f6ad-eaeb-58ec-bf8e-fd21e2d1b188",
+            "violations": [
+                {
+                    "description": "The current configuration does not include the footprint library ''.",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG2 [PWR_FLAG]",
+                            "pos": {
+                                "x": 1.4224,
+                                "y": 1.1049
+                            },
+                            "uuid": "f2ef9c47-cd68-560e-8d31-5c5d22b0ccce"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol 'PWR_FLAG' doesn't match copy in library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG2 [PWR_FLAG]",
+                            "pos": {
+                                "x": 1.4224,
+                                "y": 1.1049
+                            },
+                            "uuid": "f2ef9c47-cd68-560e-8d31-5c5d22b0ccce"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library ''.",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG1 [PWR_FLAG]",
+                            "pos": {
+                                "x": 1.5621,
+                                "y": 1.1049
+                            },
+                            "uuid": "01a9a55c-85ef-5e7b-8465-4a4140c13f07"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol 'PWR_FLAG' doesn't match copy in library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG1 [PWR_FLAG]",
+                            "pos": {
+                                "x": 1.5621,
+                                "y": 1.1049
+                            },
+                            "uuid": "01a9a55c-85ef-5e7b-8465-4a4140c13f07"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R1 [R]",
+                            "pos": {
+                                "x": 1.4859,
+                                "y": 0.8382
+                            },
+                            "uuid": "ee8124e4-506c-54e3-9029-081670e283a6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'LED' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol D1 [LED]",
+                            "pos": {
+                                "x": 1.4859,
+                                "y": 0.9398
+                            },
+                            "uuid": "24ff70d0-6990-5b57-90bf-bf7d87a99a98"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'Conn_01x02_Pin' doesn't match copy in library 'Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol J1 [Conn_01x02_Pin]",
+                            "pos": {
+                                "x": 1.4986,
+                                "y": 0.8636
+                            },
+                            "uuid": "c284b46f-8411-5f66-b522-d5c6ce4ae3fc"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                }
+            ]
+        },
+        {
+            "path": "/status_led/",
+            "uuid_path": "/ef91f6ad-eaeb-58ec-bf8e-fd21e2d1b188/af8ff22b-a1a6-5dce-98a5-d8cba66e3c84",
+            "violations": []
+        },
+        {
+            "path": "/power/",
+            "uuid_path": "/ef91f6ad-eaeb-58ec-bf8e-fd21e2d1b188/b34487b4-00aa-5f47-ab9a-7d4bc886ab53",
+            "violations": []
+        }
+    ],
+    "source": "smoke.kicad_sch"
+}

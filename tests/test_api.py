@@ -8,6 +8,7 @@ from pathlib import Path
 
 from skidl_pcb.agent_chat import agent_command, agent_env
 from skidl_pcb.app import app
+from skidl_pcb.watch import check_boards
 
 
 def test_health_and_viewer() -> None:
@@ -31,6 +32,7 @@ def test_health_and_viewer() -> None:
 
 
 def test_status_and_docs() -> None:
+    check_boards(force=True)
     with TestClient(app) as client:
         status = client.get("/api/status")
         assert status.status_code == 200
@@ -40,6 +42,16 @@ def test_status_and_docs() -> None:
 
         docs = client.get("/docs")
         assert docs.status_code == 200
+
+        board = next(item for item in payload["boards"] if item["name"] == "STM32-dev-baord")
+        views = board["views"]
+        assert views["schematic"]
+        assert views["pcb_2d"]
+        assert views["pcb_3d"]
+        front = next(item for item in views["pcb_2d"] if item["title"] == "PCB front")
+        image = client.get(front["url"])
+        assert image.status_code == 200
+        assert image.content.startswith(b"<?xml") or b"<svg" in image.content[:200]
 
 
 def test_project_name_validation() -> None:

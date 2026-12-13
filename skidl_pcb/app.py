@@ -25,6 +25,7 @@ from skidl_pcb.watch import (
     HOST,
     PID_PATH,
     PORT,
+    PREVIEW_DIR,
     STATE,
     WATCH_DIR,
     WEB_DIR,
@@ -168,9 +169,14 @@ def get_feedback(board: str | None = Query(default=None), _viewer: dict = Depend
 def view_file(board: str, filename: str, _viewer: dict = Depends(viewer)) -> FileResponse:
     if not _valid_board(board) or not filename or "/" in filename or filename in {".", ".."}:
         raise HTTPException(404, "not found")
-    target = (WATCH_DIR / board / filename).resolve()
-    root = (WATCH_DIR / board).resolve()
-    if not target.is_file() or target.parent != root:
+    target = None
+    for folder in (WATCH_DIR / board, PREVIEW_DIR / board):
+        candidate = (folder / filename).resolve()
+        root = folder.resolve()
+        if candidate.is_file() and candidate.parent == root:
+            target = candidate
+            break
+    if target is None:
         raise HTTPException(404, "not found")
     media = "image/png" if target.suffix == ".png" else "image/svg+xml"
     return FileResponse(target, media_type=media)

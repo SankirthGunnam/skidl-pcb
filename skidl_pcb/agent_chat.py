@@ -177,6 +177,7 @@ def snapshot(board: str = "") -> dict:
             "error": session["error"],
             "phase": session["phase"],
             "messages": list(session["messages"]),
+            "backend": chat_backend(),
             "sessions": {
                 name: {"busy": item["busy"], "session_id": item["session_id"]}
                 for name, item in SESSIONS.items()
@@ -425,11 +426,81 @@ def _run_agent(key: str, message: str, board: str) -> None:
         _finish(key, f"Cursor agent failed: {exc}", str(exc))
 
 
-def start_message(message: str, board: str = "") -> dict:
+def chat_backend() -> str:
     from skidl_pcb.access import published
+    from skidl_pcb.cursor_api import api_key
 
-    if published():
-        raise RuntimeError("Chat work runs in the local editor.")
+    if not published():
+        try:
+            agent_binary()
+            return "local"
+        except (FileNotFoundError, OSError):
+            pass
+    if api_key():
+        return "api"
+    return ""
+
+
+def _cloud_prompt(message: str, board: str) -> str:
+    return _prompt(message, board).replace(str(ROOT), "the checked-out repository")
+
+
+def _run_api(key: str, message: str, board: str, model: str = "") -> None:
+    from skidl_pcb.cursor_api import create_agent, follow_up, get_run, stream_run
+
+    try:
+        with LOCK:
+            session = _session(key)
+            agent_id = str(session.get("session_id") or "")
+        prompt = _cloud_prompt(message, board)
+        if agent_id:
+            run_id = follow_up(agent_id, prompt)
+        else:
+            agent_id, run_id = create_agent(prompt, model)
+        with LOCK:
+            session = _session(key)
+            session["session_id"] = agent_id
+            session["phase"] = "thinking"
+            _save()
+        reply = ""
+        error = ""
+        try:
+            events = stream_run(agent_id, run_id)
+            for kind, event in events:
+                with LOCK:
+                    session = _session(key)
+                    if kind == "thinking":
+                        session["phase"] = "thinking"
+                    elif kind == "assistant":
+                        text = str(event.get("text") or "")
+                        if text:
+                            session["phase"] = "replying"
+                            reply = _merge_assistant(session, text, True)
+                    elif kind == "result":
+                        final = str(event.get("text") or reply).strip()
+                        status = str(event.get("status") or "")
+                        if final:
+                            reply = final
+                            _merge_assistant(session, final, False)
+                        if status and status not in {"FINISHED", "finished"}:
+                            error = final or "Cursor API run did not finish."
+                    elif kind == "error":
+                        error = str(event.get("message") or "Cursor API stream failed.")
+                    _save()
+        except RuntimeError:
+            run = get_run(agent_id, run_id)
+            reply = str(run.get("text") or run.get("result") or reply).strip()
+            status = str(run.get("status") or "")
+            if status and status not in {"FINISHED", "finished"} and not reply:
+                raise
+        if not reply:
+            reply = error or "Cursor API returned no reply."
+        _finish(key, reply, error)
+    except Exception as exc:
+        _finish(key, f"Cursor agent failed: {exc}", str(exc))
+
+
+def start_message(message: str, board: str = "", model: str = "") -> dict:
     text = message.strip()
     if not text:
         raise ValueError("Write a message first.")
@@ -449,7 +520,31 @@ def start_message(message: str, board: str = "") -> dict:
         session["phase"] = "starting"
         session["messages"].append({"role": "user", "text": text, "at": _now()})
         _save()
-    thread = threading.Thread(target=_run_agent, args=(key, text, key if key != "_workspace" else ""), name=f"pcb-chat-{key}", daemon=True)
+    backend = chat_backend()
+    if not backend:
+        with LOCK:
+            session = _session(key)
+            session["busy"] = False
+            session["phase"] = ""
+            if session["messages"] and session["messages"][-1].get("role") == "user":
+                session["messages"].pop()
+            _save()
+        raise RuntimeError("Install the Cursor agent, or add a Cursor API key.")
+    chosen = model.strip()
+    if chosen and not re.fullmatch(r"[A-Za-z0-9._:/-]{1,80}", chosen):
+        with LOCK:
+            session = _session(key)
+            session["busy"] = False
+            session["phase"] = ""
+            if session["messages"] and session["messages"][-1].get("role") == "user":
+                session["messages"].pop()
+            _save()
+        raise ValueError("Choose a model from the list.")
+    board_name = key if key != "_workspace" else ""
+    if backend == "local":
+        thread = threading.Thread(target=_run_agent, args=(key, text, board_name), name=f"pcb-chat-{key}", daemon=True)
+    else:
+        thread = threading.Thread(target=_run_api, args=(key, text, board_name, model.strip()), name=f"pcb-chat-{key}", daemon=True)
     thread.start()
     return snapshot(board)
 

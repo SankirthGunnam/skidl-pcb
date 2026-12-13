@@ -100,6 +100,43 @@ def test_published_routes_require_a_signed_in_viewer(monkeypatch) -> None:
         assert chat.status_code in {401, 409}
 
 
+def test_chat_uses_api_when_local_agent_is_missing(monkeypatch) -> None:
+    monkeypatch.setattr("skidl_pcb.agent_chat.agent_binary", lambda: (_ for _ in ()).throw(FileNotFoundError("missing")))
+    monkeypatch.delenv("SKIDL_CURSOR_API_KEY", raising=False)
+    from skidl_pcb.agent_chat import chat_backend
+
+    assert chat_backend() == ""
+    with TestClient(app) as client:
+        response = client.post("/api/chat", json={"message": "hello", "board": "smoke"})
+        assert response.status_code == 409
+        assert "API key" in response.json()["detail"]
+
+    monkeypatch.setenv("SKIDL_CURSOR_API_KEY", "test-key")
+    assert chat_backend() == "api"
+    def finish_api(key, message, board, model=""):
+        from skidl_pcb.agent_chat import _finish
+
+        _finish(key, "API chat is wired.")
+
+    monkeypatch.setattr("skidl_pcb.agent_chat._run_api", finish_api)
+    monkeypatch.setattr("skidl_pcb.app.list_models", lambda: [{"id": "composer-2", "name": "Composer"}])
+    with TestClient(app) as client:
+        models = client.get("/api/models")
+        assert models.status_code == 200
+        assert models.json()["models"][0]["id"] == "composer-2"
+        started = client.post("/api/chat", json={"message": "hello", "board": "smoke", "model": "composer-2"})
+        assert started.status_code == 200
+        assert started.json()["backend"] == "api"
+
+
+def test_local_agent_stays_first_when_installed(monkeypatch) -> None:
+    monkeypatch.setattr("skidl_pcb.agent_chat.agent_binary", lambda: Path("/usr/bin/cursor-agent"))
+    monkeypatch.setenv("SKIDL_CURSOR_API_KEY", "test-key")
+    from skidl_pcb.agent_chat import chat_backend
+
+    assert chat_backend() == "local"
+
+
 def test_agent_launch_is_restricted(monkeypatch) -> None:
     monkeypatch.setenv("CURSOR_API_KEY", "should-not-leak")
     monkeypatch.setenv("SECRET_TOKEN", "should-not-leak")

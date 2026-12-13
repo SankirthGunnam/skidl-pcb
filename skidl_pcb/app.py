@@ -18,6 +18,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from skidl_pcb.access import limit_writes, require_viewer
 from skidl_pcb.agent_chat import snapshot as chat_snapshot, start_message
+from skidl_pcb.cursor_api import api_key, list_models
 from skidl_pcb.projects import create_project, project_count
 from skidl_pcb.watch import (
     BOARD_NAME,
@@ -68,6 +69,7 @@ class ProjectBody(BaseModel):
 class ChatBody(BaseModel):
     message: str = Field(default="", max_length=4000)
     board: str = Field(default="", max_length=80)
+    model: str = Field(default="", max_length=80)
 
 
 class FeedbackBody(BaseModel):
@@ -158,6 +160,16 @@ def get_chat(board: str = Query(default=""), _viewer: dict = Depends(viewer)) ->
         raise HTTPException(400, str(exc)) from exc
 
 
+@app.get("/api/models")
+def get_models(_viewer: dict = Depends(viewer)) -> dict:
+    if not api_key():
+        return {"models": []}
+    try:
+        return {"models": list_models()}
+    except RuntimeError as exc:
+        raise HTTPException(502, str(exc)) from exc
+
+
 @app.get("/api/feedback")
 def get_feedback(board: str | None = Query(default=None), _viewer: dict = Depends(viewer)) -> dict:
     if board and not _valid_board(board):
@@ -199,7 +211,7 @@ def post_project(body: ProjectBody, current: dict = Depends(viewer)) -> dict:
 def post_chat(body: ChatBody, current: dict = Depends(viewer)) -> dict:
     limit_writes(current)
     try:
-        return start_message(body.message, body.board)
+        return start_message(body.message, body.board, body.model)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     except RuntimeError as exc:

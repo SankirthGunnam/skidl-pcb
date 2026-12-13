@@ -15,6 +15,7 @@ const groups = ["All", "Schematic", "Board", "3D"];
       noteFilter: localStorage.getItem("pcb-note-filter") || "all",
       slashIndex: 0,
       chatNotice: "",
+      chatSendError: "",
       openErrors: {},
       chat: { busy: false, error: "", phase: "", session_id: "", messages: [] },
       chatBusySeen: false,
@@ -40,6 +41,8 @@ const groups = ["All", "Schematic", "Board", "3D"];
       pan: null,
     };
     if (state.activity === "notes") state.activity = "chat";
+    const phone = window.matchMedia("(max-width: 899px)");
+    if (phone.matches && state.activity === "views") state.sidebarOpen = false;
     if (!sideTitles[state.activity]) state.activity = "views";
     if (state.panelTab === "notes") state.panelTab = "problems";
     if (state.editor !== "overview") state.editor = "viewer";
@@ -194,7 +197,10 @@ const groups = ["All", "Schematic", "Board", "3D"];
     }
 
     function fitView() {
-      const box = state.content;
+      const phone = viewport.clientWidth > 0 && viewport.clientWidth < 900;
+      const box = phone && state.imageW && state.imageH
+        ? { x: 0, y: 0, width: state.imageW, height: state.imageH }
+        : state.content;
       if (!box || !box.width || !box.height || !viewport.clientWidth || !viewport.clientHeight) return;
       const pad = 36;
       const vw = viewport.clientWidth;
@@ -642,8 +648,15 @@ const groups = ["All", "Schematic", "Board", "3D"];
         return "Cursor agent is working…";
       }
       if (state.chat.error) return state.chat.error.length > 90 ? "Cursor agent failed." : state.chat.error;
-      if (state.chat.session_id) return "Cursor agent is ready for this project.";
-      return "Cursor agent is ready.";
+      if (state.chat.backend === "api") {
+        if (state.chat.session_id) return "Cursor API chat is ready for this project.";
+        return "Cursor API chat is ready.";
+      }
+      if (state.chat.backend === "local") {
+        if (state.chat.session_id) return "Local Cursor agent is ready for this project.";
+        return "Local Cursor agent is ready.";
+      }
+      return "Install the Cursor agent, or add a Cursor API key.";
     }
 
     function inlineChat(text) {
@@ -693,7 +706,7 @@ const groups = ["All", "Schematic", "Board", "3D"];
     function chatError(message, index) {
       const id = state.boardName + ":" + index + ":" + (message.at || "");
       const text = String(message.text || "");
-      const open = state.openErrors[id] ? " open" : "";
+      const open = state.openErrors[id] === false ? "" : " open";
       return `<details class="chat-error" data-error="${escapeHtml(id)}"${open}>
         <summary>Error · ${escapeHtml(errorTitle(text))}</summary>
         <div class="chat-error-body">${escapeHtml(text)}</div>
@@ -737,6 +750,11 @@ const groups = ["All", "Schematic", "Board", "3D"];
       log.dataset.ready = "1";
       if (stick) log.scrollTop = log.scrollHeight;
       el("chat-title").textContent = state.boardName || "Chat";
+      el("chat-backend").textContent = state.chat.backend === "api"
+        ? "Cursor API · type / for commands"
+        : state.chat.backend === "local"
+          ? "Local Cursor agent · type / for commands"
+          : "Chat needs the local Cursor agent or an API key";
       el("chat-send").disabled = false;
       if (!el("chat-slash") || el("chat-slash").hidden) el("chat-status").textContent = chatStatusText();
     }
@@ -751,6 +769,7 @@ const groups = ["All", "Schematic", "Board", "3D"];
       if (board !== state.boardName) return;
       const finished = state.chatBusySeen && !chat.busy;
       state.chat = chat;
+      if (state.chatSendError && !chat.busy) state.chat.error = state.chatSendError;
       state.chatBusySeen = !!chat.busy;
       renderChat();
       if (chat.busy) watchChat();
@@ -1170,6 +1189,7 @@ const groups = ["All", "Schematic", "Board", "3D"];
       }
       const board = state.boardName;
       state.chatNotice = "";
+      state.chatSendError = "";
       state.chatSending = true;
       state.chat = {
         ...state.chat,
@@ -1184,12 +1204,13 @@ const groups = ["All", "Schematic", "Board", "3D"];
         const response = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message, board }),
+          body: JSON.stringify({ message, board, model: el("chat-model").value || "" }),
         });
         state.chatSending = false;
         if (!response.ok) {
           state.chat.busy = false;
-          state.chat.error = await readError(response);
+          state.chatSendError = await readError(response);
+          state.chat.error = state.chatSendError;
           state.chat.messages = (state.chat.messages || []).slice(0, -1);
           el("chat-text").value = message;
           setNoteStatus("chat", state.chat.error);
@@ -1205,13 +1226,31 @@ const groups = ["All", "Schematic", "Board", "3D"];
       } catch (error) {
         state.chatSending = false;
         state.chat.busy = false;
+        state.chatSendError = "The message was not sent.";
+        state.chat.error = state.chatSendError;
         state.chat.messages = (state.chat.messages || []).slice(0, -1);
         el("chat-text").value = message;
-        setNoteStatus("chat", "The message was not sent.");
+        setNoteStatus("chat", state.chatSendError);
         renderChat();
       }
     });
     bindComposer("chat");
+    async function loadModels() {
+      try {
+        const response = await fetch("/api/models", { cache: "no-store" });
+        if (!response.ok) return;
+        const payload = await response.json();
+        const models = payload.models || [];
+        const select = el("chat-model");
+        select.innerHTML = "<option value=''>Default model</option>" + models.map(model =>
+          "<option value='" + escapeHtml(model.id) + "'>" + escapeHtml(model.name || model.id) + "</option>"
+        ).join("");
+        el("model-wrap").hidden = models.length === 0;
+      } catch (error) {
+        el("model-wrap").hidden = true;
+      }
+    }
+    loadModels();
     el("chat-log").addEventListener("toggle", event => {
       const details = event.target.closest ? event.target.closest("details.chat-error") : null;
       if (!details || !details.dataset.error) return;
@@ -1252,6 +1291,7 @@ const groups = ["All", "Schematic", "Board", "3D"];
     });
     window.addEventListener("resize", () => {
       applySidebarSize();
+      if (state.editor === "viewer" && state.fitted) fitView();
     });
     applySidebarSize();
 
@@ -1260,22 +1300,51 @@ const groups = ["All", "Schematic", "Board", "3D"];
       zoomAt(Math.exp(-event.deltaY * 0.0015), event.clientX, event.clientY);
     }, { passive: false });
 
+    const pointers = new Map();
+    let pinch = null;
+    function pointerSpan() {
+      const points = [...pointers.values()];
+      if (points.length < 2) return 0;
+      return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+    }
     viewport.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || !state.loadedSrc) return;
-      state.pan = { x: event.clientX, y: event.clientY, ox: state.x, oy: state.y };
+      if (!state.loadedSrc) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       viewport.setPointerCapture(event.pointerId);
+      if (pointers.size >= 2) {
+        state.pan = null;
+        pinch = { span: pointerSpan() };
+        return;
+      }
+      state.pan = { x: event.clientX, y: event.clientY, ox: state.x, oy: state.y };
       viewport.classList.add("panning");
     });
     viewport.addEventListener("pointermove", event => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pinch && pointers.size >= 2) {
+        const span = pointerSpan();
+        if (pinch.span > 0 && span > 0) {
+          const points = [...pointers.values()];
+          zoomAt(span / pinch.span, (points[0].x + points[1].x) / 2, (points[0].y + points[1].y) / 2);
+        }
+        pinch.span = span;
+        return;
+      }
       if (!state.pan) return;
       state.x = state.pan.ox + (event.clientX - state.pan.x);
       state.y = state.pan.oy + (event.clientY - state.pan.y);
       state.fitted = false;
       applyTransform();
     });
-    function endPan() {
-      state.pan = null;
-      viewport.classList.remove("panning");
+    function endPan(event) {
+      if (event && event.pointerId != null) pointers.delete(event.pointerId);
+      if (pointers.size < 2) pinch = null;
+      if (pointers.size === 0) {
+        state.pan = null;
+        viewport.classList.remove("panning");
+      }
     }
     viewport.addEventListener("pointerup", endPan);
     viewport.addEventListener("pointercancel", endPan);

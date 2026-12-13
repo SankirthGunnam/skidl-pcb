@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SKiDL PCB · KiCad viewer</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
@@ -86,7 +86,7 @@
           <span class="chat-head-avatar">C</span>
           <div>
             <p class="chat-head-title" id="chat-title">Chat</p>
-            <p class="chat-head-sub">Chat · type / for commands</p>
+            <p class="chat-head-sub" id="chat-backend">Chat · type / for commands</p>
           </div>
         </div>
         <div class="chat-notes-block">
@@ -97,6 +97,7 @@
         <form id="chat-form">
           <div class="composer-meta">
             <span class="sev-chip sev-warning" id="chat-severity">warning</span>
+            <label class="model-pick" id="model-wrap" hidden>Model <select id="chat-model"></select></label>
             <span class="muted">Type / for commands</span>
           </div>
           <div class="slash-menu" id="chat-slash" hidden></div>

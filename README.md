@@ -25,7 +25,9 @@ KiCad 9 must be installed. This project uses:
 - `pcbnew` from the system `python3`
 - `.venv` Python for ERC, the netlist, the schematic, and the FastAPI editor
 
-The live editor is a FastAPI app served by Uvicorn. The viewer page is split into HTML, CSS, and JavaScript under `skidl_pcb/web/`.
+The live editor is a FastAPI app served by Uvicorn. The viewer page is split into HTML, CSS, and JavaScript under `skidl_pcb/web/`, with a mobile-first layout.
+
+Chat uses the local Cursor agent when that program is installed. Otherwise it uses the Cursor Cloud Agents API when `SKIDL_CURSOR_API_KEY` is set. The key stays on the server. Optional `SKIDL_CURSOR_REPO` and `SKIDL_CURSOR_REF` choose the GitHub repository and branch the cloud agent edits. The defaults are `https://github.com/SankirthGunnam/skidl-pcb` and `main`.
 
 ```bash
 cd /path/to/skidl-pcb

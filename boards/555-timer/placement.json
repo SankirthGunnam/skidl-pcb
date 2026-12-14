@@ -1,0 +1,31 @@
+{
+  "outline": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 40.0,
+    "height": 24.0,
+    "corner_radius": 2.0,
+    "mounting_holes": [
+      {"x": 3.8, "y": 3.8, "drill": 2.2},
+      {"x": 36.2, "y": 3.8, "drill": 2.2},
+      {"x": 3.8, "y": 20.2, "drill": 2.2},
+      {"x": 36.2, "y": 20.2, "drill": 2.2}
+    ]
+  },
+  "rules": {
+    "clearance": 0.2,
+    "track_width": 0.3
+  },
+  "parts": {
+    "J1": {"x": 4.2, "y": 9.2, "rotation": 0},
+    "U1": {"x": 15.0, "y": 6.6, "rotation": 0},
+    "R1": {"x": 28.6, "y": 3.4, "rotation": 0},
+    "C1": {"x": 28.6, "y": 6.6, "rotation": 0},
+    "R2": {"x": 28.6, "y": 9.14, "rotation": 0},
+    "C3": {"x": 28.6, "y": 12.5, "rotation": 0},
+    "C2": {"x": 28.6, "y": 15.5, "rotation": 0},
+    "R3": {"x": 15.4, "y": 19.8, "rotation": 0},
+    "D1": {"x": 20.8, "y": 19.8, "rotation": 0}
+  },
+  "notes": "J1 stands at the left edge with VIN on pin 1 and GND on pin 2. The 555 sits in the middle. Timing parts and bypass capacitors sit to the right of the IC. The LED and its resistor sit along the bottom. Corners are rounded 2.0 mm, with an M2 mounting hole in each corner."
+}

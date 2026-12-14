@@ -211,6 +211,7 @@ def _fingerprint(board_dir: Path) -> str:
     kicad = board_dir / "kicad"
     if kicad.is_dir():
         watched.extend(sorted(kicad.glob("*.kicad_pcb")))
+        watched.extend(sorted(kicad.glob("*.kicad_dru")))
         watched.extend(sorted(kicad.glob("*.kicad_sch")))
     parts = []
     for path in watched:
@@ -313,6 +314,7 @@ def saved_views(name: str) -> dict:
         ("pcb-front.svg", "PCB front"),
         ("pcb-back.svg", "PCB back"),
         ("pcb-copper.svg", "PCB copper"),
+        ("floorplan.svg", "Floorplan"),
     )
     pcb_2d = []
     for filename, title in plots:
@@ -371,7 +373,6 @@ def _export_views(board_dir: Path, out_dir: Path) -> dict:
         sch_dir.mkdir()
         _run([
             "kicad-cli", "sch", "export", "svg",
-            "--exclude-drawing-sheet",
             "--output", str(sch_dir),
             str(schematic),
         ])
@@ -411,6 +412,29 @@ def _export_views(board_dir: Path, out_dir: Path) -> dict:
             item = _view(name, target, title)
             if item:
                 pcb_2d.append(item)
+
+    plan_path = board_dir / "placement.json"
+    if plan_path.is_file():
+        try:
+            plan = json.loads(plan_path.read_text())
+        except (OSError, json.JSONDecodeError):
+            plan = {}
+        if isinstance(plan, dict) and plan.get("groups"):
+            python = "/usr/bin/python3" if Path("/usr/bin/python3").is_file() else "python3"
+            exported = _run([python, "-m", "skidl_pcb.place", str(board_dir), "--floorplan"])
+            if exported.returncode != 0:
+                detail = (exported.stderr or exported.stdout or "floorplan export failed").strip().splitlines()
+                _append_event(f"{name}: {detail[-1] if detail else 'floorplan export failed'}")
+            source = board_dir / "floorplan.svg"
+            if source.is_file():
+                target = out_dir / "floorplan.svg"
+                try:
+                    shutil.copyfile(source, target)
+                except OSError:
+                    target = source
+                item = _view(name, target, "Floorplan")
+                if item:
+                    pcb_2d.append(item)
 
     pcb_3d = []
     if pcb.is_file():

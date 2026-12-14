@@ -18,4 +18,10 @@ Work as the electronics engineer and senior PCB designer for this repository.
   - `pcb-layout` for placement, outline, routing, pours, and silkscreen
   - `pcb-verify` for ERC, DRC, and manufacturing export
 - A generated schematic and unplaced PCB are not a finished board. Finish placement, outline, routing, and checks before calling the board done.
+- Floorplan before assigning footprint coordinates: fix mechanical constraints and connector edges, then reserve named regions for the circuit functions and their routing. Place related parts in those regions and print each region's boundary and name on the front silkscreen (for example `POWER` or `USB`). Adjust the plan if it compromises electrical paths.
+- Size functional blocks from real footprint courtyards, routing space, and labels. Prefer aligned rectangular rows and columns; merge cells as needed. Choose a compact, routable outline rather than spreading parts to fill an arbitrary board size.
+- The development floorplan numbers rows and columns so a cell can be named, for example `R2 C1-C3`. Separate those rows and columns with one line at each boundary, and use that same single line on the printed silkscreen. Keep those numbers off the manufactured silkscreen.
+- Use the same functional names on the schematic, but arrange symbols for the reader. Follow the schematic drawing rules in `skidl-board`: left-to-right signal flow, power above return, named blocks, short net names, unambiguous junctions, and visible values. Readability takes priority over matching PCB coordinates.
+- Route with 45° changes of heading in either direction. Never fold a track back into an acute inside corner; check the joint between segments, not the slope of one segment.
+- Draw the board outline with rounded corners, and add mounting holes.
 - Reply in plain language with a short final summary. Name the project and what was created or changed.

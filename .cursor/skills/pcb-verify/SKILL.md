@@ -17,6 +17,8 @@ kicad-cli sch erc --severity-all --format json --output /tmp/<name>-erc.json boa
 
 Fix ERC errors in `board.py`, then generate and lay out the board again.
 
+Also inspect the exported schematic. The sheet should read left to right, with power above the return, named functional blocks, horizontal references and values, junction dots only on connected wires, and no four-way joins. Each used signal that matters to layout or debug should have a short net name. Unused pins should be visibly unused. The title block should name the circuit.
+
 These generated warnings can remain when they are the only schematic warnings:
 
 - library symbol mismatch on generated symbols
@@ -32,6 +34,12 @@ kicad-cli pcb drc --severity-all --format json --output /tmp/<name>-drc.json boa
 ```
 
 Read `violations` and `unconnected_items`. The board is clean only when both lists are empty. Fix clearance, overlap, outline, and unrouted pads in the layout, then run DRC again.
+
+Generation installs the native KiCad rule `No acute track joints` beside the PCB. DRC checks the inside angle between connected tracks on the same copper layer; below 90° is an error. Both diagonal slopes are legal. The limit allows square T junctions, so also check that ordinary route bends use 45° changes of heading or smooth curves.
+
+Also check the outline. Edge.Cuts uses rounded corners, and the board has the mounting holes from `placement.json`. A square outline or a missing mounting hole means the layout is not finished.
+
+Check the front silkscreen, not the copper-only view: every functional cluster is enclosed and has a readable name inside. On a grid plan, neighbouring clusters share one boundary line. Compare the enclosed references with `placement.json` and the circuit. Check that populated parts, mounting hardware, and other silk do not obscure the legend, and that it is present in the front silkscreen Gerber.
 
 The watchdog refreshes its own DRC and views after the PCB changes. Do not restart the editor for a normal layout change.
 

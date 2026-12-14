@@ -5,9 +5,11 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from skidl_pcb.env import (
@@ -22,6 +24,23 @@ from skidl_pcb.env import (
 def board_output_dir(board_dir: Path) -> Path:
     """Generated KiCad files for one board live in boards/<name>/kicad."""
     return board_dir / "kicad"
+
+
+def _install_track_rule(pcb_path: Path) -> None:
+    """Include the shared bend check in KiCad's own DRC and the live watchdog."""
+    path = pcb_path.with_suffix(".kicad_dru")
+    rules = path.read_text() if path.exists() else "(version 1)\n"
+    name = "No acute track joints"
+    if re.search(rf'(?m)^\s*\(rule\s+"{name}"', rules):
+        return
+    header = re.search(r"(?m)^\s*\(version\s+\d+\s*\)", rules)
+    if not header:
+        raise ValueError(f"Missing KiCad rule file version in {path}")
+    # KiCad evaluates later rules first. Leave any board-specific rules in place.
+    rule = (f'\n\n(rule "{name}"\n'
+            '  (condition "A.Layer == B.Layer")\n'
+            '  (constraint track_angle (min 90)))\n')
+    path.write_text(rules[:header.end()] + rule + rules[header.end():])
 
 
 def _load_board(board_dir: Path):
@@ -85,11 +104,26 @@ def generate_pcb_file(board_dir: Path, output_dir: Path) -> Path:
 
     _drop_schematic_only_parts()
     pcb_path = output_dir / f"{board_dir.name}.kicad_pcb"
-    skidl.generate_pcb(
-        file_=str(pcb_path),
-        tool=skidl.KICAD9,
-        fp_libs=[str(KICAD_FOOTPRINT_DIR)],
-    )
+    # kinet2pcb reads ./fp-lib-table. A KiCad 9 table left by an earlier
+    # generation makes that loader fail, so set it aside until the PCB exists.
+    table = output_dir / "fp-lib-table"
+    stashed = output_dir / ".fp-lib-table.stash"
+    if table.is_file():
+        if stashed.exists():
+            stashed.unlink()
+        table.replace(stashed)
+    try:
+        skidl.generate_pcb(
+            file_=str(pcb_path),
+            tool=skidl.KICAD9,
+            fp_libs=[str(KICAD_FOOTPRINT_DIR)],
+        )
+    except Exception:
+        if stashed.is_file() and not table.exists():
+            stashed.replace(table)
+        raise
+    if stashed.is_file():
+        stashed.unlink()
     if not pcb_path.is_file():
         raise SystemExit(f"PCB generation did not write {pcb_path}")
     return pcb_path
@@ -105,7 +139,7 @@ def _mark_schematic_only_footprints() -> None:
             part.footprint = ":"
 
 
-def generate_electrical(board_dir: Path, output_dir: Path) -> None:
+def generate_electrical(board_dir: Path, output_dir: Path, layout_schematic=None) -> None:
     import skidl
 
     name = board_dir.name
@@ -116,21 +150,33 @@ def generate_electrical(board_dir: Path, output_dir: Path) -> None:
     _mark_schematic_only_footprints()
     from skidl.logger import active_logger
 
-    active_logger.error.reset()
-    skidl.generate_netlist(file_=str(output_dir / f"{name}.net"), tool=skidl.KICAD9)
-    if active_logger.error.count:
-        raise SystemExit(f"Netlist generation reported errors for {name}")
+    def render(folder, **options):
+        active_logger.error.reset()
+        skidl.generate_netlist(file_=str(Path(folder) / f"{name}.net"), tool=skidl.KICAD9)
+        if active_logger.error.count:
+            raise SystemExit(f"Netlist generation reported errors for {name}")
+        active_logger.error.reset()
+        skidl.generate_schematic(filepath=str(folder), top_name=name, title=name,
+                                 tool=skidl.KICAD9, auto_stub=True, **options)
+        if active_logger.error.count:
+            raise SystemExit(f"Schematic generation reported errors for {name}")
 
-    active_logger.error.reset()
-    skidl.generate_schematic(
-        filepath=str(output_dir),
-        top_name=name,
-        title=name,
-        tool=skidl.KICAD9,
-        auto_stub=True,
-    )
-    if active_logger.error.count:
-        raise SystemExit(f"Schematic generation reported errors for {name}")
+    if layout_schematic is None:
+        render(output_dir)
+    else:
+        # SKiDL supplies the real symbols, fields and stable component UUIDs.
+        # Only publish the custom drawing after KiCad resolves its connectivity.
+        import builtins
+        from skidl_pcb.schematic import Schematic
+
+        with tempfile.TemporaryDirectory(dir=output_dir) as temporary:
+            render(temporary, flatness=1, seed=1)
+            path = Path(temporary) / f"{name}.kicad_sch"
+            drawing = Schematic(path, builtins.default_circuit)
+            layout_schematic(drawing)
+            drawing.write_and_check()
+            path.with_suffix(".net").replace(output_dir / f"{name}.net")
+            path.replace(output_dir / path.name)
 
 
 def _pcb_env() -> dict[str, str]:
@@ -148,11 +194,14 @@ def _pcb_env() -> dict[str, str]:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Generate KiCad files from a SKiDL board.")
     parser.add_argument("board", help="Board directory, for example boards/smoke")
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
         "--pcb",
         action="store_true",
         help="Generate only the PCB. Used by the system Python that can import pcbnew.",
     )
+    modes.add_argument("--electrical-only", action="store_true",
+                       help="Generate ERC, netlist, and schematic without replacing the PCB.")
     args = parser.parse_args(argv)
 
     board_dir = Path(args.board)
@@ -175,11 +224,15 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.pcb:
         pcb_path = generate_pcb_file(board_dir, output_dir)
+        _install_track_rule(pcb_path)
         _install_footprint_table(output_dir)
         print(f"Wrote {pcb_path}")
         return
 
-    generate_electrical(board_dir, output_dir)
+    generate_electrical(board_dir, output_dir, getattr(module, "layout_schematic", None))
+    if args.electrical_only:
+        print(f"Generated electrical files for {board_dir.name}: {output_dir}")
+        return
     cmd = [str(SYSTEM_PYTHON), "-m", "skidl_pcb.generate", str(board_dir), "--pcb"]
     subprocess.run(cmd, cwd=str(output_dir), env=_pcb_env(), check=True)
     print(f"Generated {board_dir.name}: {output_dir}")

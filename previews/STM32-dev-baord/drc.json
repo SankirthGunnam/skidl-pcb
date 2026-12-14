@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-13T12:33:21+0000",
+    "date": "2026-12-15T03:18:08+0900",
     "included_severities": [
         "error",
         "warning",
@@ -11,5 +11,788 @@
     "schematic_parity": [],
     "source": "STM32-dev-baord.kicad_pcb",
     "unconnected_items": [],
-    "violations": []
+    "violations": [
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [3V3] on B.Cu, length 42.2500 mm",
+                    "pos": {
+                        "x": 8.6,
+                        "y": 20.2
+                    },
+                    "uuid": "8a6db377-7722-44e2-a99b-39b83eb94a3f"
+                },
+                {
+                    "description": "PTH pad 4 [GND] of J2",
+                    "pos": {
+                        "x": 47.2,
+                        "y": 20.42
+                    },
+                    "uuid": "d440f98d-63fe-45ff-9e5a-a003d085ba13"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Track angle (rule 'No acute track joints' min angle 90.000°; actual 59.036°)",
+            "items": [
+                {
+                    "description": "Track [GND] on B.Cu, length 4.5000 mm",
+                    "pos": {
+                        "x": 51.7,
+                        "y": 23.2
+                    },
+                    "uuid": "916e2299-45d6-46b9-8448-b27129d1604f"
+                },
+                {
+                    "description": "Track [GND] on B.Cu, length 2.3324 mm",
+                    "pos": {
+                        "x": 47.2,
+                        "y": 23.2
+                    },
+                    "uuid": "9120c536-a821-4242-ab15-d80467bee414"
+                }
+            ],
+            "severity": "error",
+            "type": "track_angle"
+        },
+        {
+            "description": "Track angle (rule 'No acute track joints' min angle 90.000°; actual 59.036°)",
+            "items": [
+                {
+                    "description": "Track [GND] on B.Cu, length 2.3324 mm",
+                    "pos": {
+                        "x": 47.2,
+                        "y": 23.2
+                    },
+                    "uuid": "9120c536-a821-4242-ab15-d80467bee414"
+                },
+                {
+                    "description": "Track [GND] on B.Cu, length 4.5000 mm",
+                    "pos": {
+                        "x": 51.7,
+                        "y": 23.2
+                    },
+                    "uuid": "916e2299-45d6-46b9-8448-b27129d1604f"
+                }
+            ],
+            "severity": "error",
+            "type": "track_angle"
+        },
+        {
+            "description": "Track angle (rule 'No acute track joints' min angle 90.000°; actual 45.000°)",
+            "items": [
+                {
+                    "description": "Track [PA2] on F.Cu, length 6.0600 mm",
+                    "pos": {
+                        "x": 24.95,
+                        "y": 22.8
+                    },
+                    "uuid": "165e5d04-1400-4da2-9afb-e5fb9f33bf58"
+                },
+                {
+                    "description": "Track [PA4] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 23.97,
+                        "y": 22.3
+                    },
+                    "uuid": "3bc9bae7-ef52-444b-9507-acdc5a0d5935"
+                }
+            ],
+            "severity": "error",
+            "type": "track_angle"
+        },
+        {
+            "description": "Track angle (rule 'No acute track joints' min angle 90.000°; actual 45.000°)",
+            "items": [
+                {
+                    "description": "Track [PA2] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 25.5,
+                        "y": 22.25
+                    },
+                    "uuid": "034fd043-bcb3-4b8b-9ea4-e9b6783d07c2"
+                },
+                {
+                    "description": "Track [PA4] on F.Cu, length 11.4800 mm",
+                    "pos": {
+                        "x": 35.45,
+                        "y": 22.3
+                    },
+                    "uuid": "6af532be-330a-4d52-9d4d-55c776a37cf6"
+                }
+            ],
+            "severity": "error",
+            "type": "track_angle"
+        },
+        {
+            "description": "Track angle (rule 'No acute track joints' min angle 90.000°; actual 45.000°)",
+            "items": [
+                {
+                    "description": "Track [PA4] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 23.97,
+                        "y": 22.3
+                    },
+                    "uuid": "3bc9bae7-ef52-444b-9507-acdc5a0d5935"
+                },
+                {
+                    "description": "Track [PA2] on F.Cu, length 6.0600 mm",
+                    "pos": {
+                        "x": 24.95,
+                        "y": 22.8
+                    },
+                    "uuid": "165e5d04-1400-4da2-9afb-e5fb9f33bf58"
+                }
+            ],
+            "severity": "error",
+            "type": "track_angle"
+        },
+        {
+            "description": "Track angle (rule 'No acute track joints' min angle 90.000°; actual 45.000°)",
+            "items": [
+                {
+                    "description": "Track [PA4] on F.Cu, length 11.4800 mm",
+                    "pos": {
+                        "x": 35.45,
+                        "y": 22.3
+                    },
+                    "uuid": "6af532be-330a-4d52-9d4d-55c776a37cf6"
+                },
+                {
+                    "description": "Track [PA2] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 25.5,
+                        "y": 22.25
+                    },
+                    "uuid": "034fd043-bcb3-4b8b-9ea4-e9b6783d07c2"
+                }
+            ],
+            "severity": "error",
+            "type": "track_angle"
+        },
+        {
+            "description": "Tracks crossing",
+            "items": [
+                {
+                    "description": "Track [SWDIO] on B.Cu, length 1.4000 mm",
+                    "pos": {
+                        "x": 44.4,
+                        "y": 15.34
+                    },
+                    "uuid": "035c1928-4b2a-4926-99de-98d029d2eef4"
+                },
+                {
+                    "description": "Track [SWCLK] on B.Cu, length 7.6800 mm",
+                    "pos": {
+                        "x": 45.0,
+                        "y": 9.4
+                    },
+                    "uuid": "069c4575-5535-41c7-8c5e-d9f950f41891"
+                }
+            ],
+            "severity": "error",
+            "type": "tracks_crossing"
+        },
+        {
+            "description": "Items shorting two nets (nets SWDIO and LED)",
+            "items": [
+                {
+                    "description": "Track [SWDIO] on B.Cu, length 4.0250 mm",
+                    "pos": {
+                        "x": 35.5,
+                        "y": 14.875
+                    },
+                    "uuid": "2fae4ed5-c52f-4133-8020-f3e3d9a46ee2"
+                },
+                {
+                    "description": "Via [LED] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 35.2,
+                        "y": 18.775
+                    },
+                    "uuid": "aa474336-407e-481a-b05c-9b4999b47af4"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets LED and SWDIO)",
+            "items": [
+                {
+                    "description": "Via [LED] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 35.2,
+                        "y": 18.775
+                    },
+                    "uuid": "aa474336-407e-481a-b05c-9b4999b47af4"
+                },
+                {
+                    "description": "Track [SWDIO] on B.Cu, length 8.9000 mm",
+                    "pos": {
+                        "x": 35.5,
+                        "y": 18.9
+                    },
+                    "uuid": "eb5d84e4-d495-4a92-879b-d4b07ee9beba"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Tracks crossing",
+            "items": [
+                {
+                    "description": "Track [3V3] on B.Cu, length 12.2000 mm",
+                    "pos": {
+                        "x": 50.85,
+                        "y": 20.2
+                    },
+                    "uuid": "88bd325c-3a72-45a4-81a6-6d1220679f6a"
+                },
+                {
+                    "description": "Track [GND] on B.Cu, length 8.0000 mm",
+                    "pos": {
+                        "x": 43.7,
+                        "y": 13.8
+                    },
+                    "uuid": "cf302c9e-b632-4d59-ab25-92dc08f04a5d"
+                }
+            ],
+            "severity": "error",
+            "type": "tracks_crossing"
+        },
+        {
+            "description": "Items shorting two nets (nets GND and 3V3)",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 49.4,
+                        "y": 20.42
+                    },
+                    "uuid": "79c5af75-6771-4b53-9847-92a9c165ddcd"
+                },
+                {
+                    "description": "Track [3V3] on B.Cu, length 42.2500 mm",
+                    "pos": {
+                        "x": 8.6,
+                        "y": 20.2
+                    },
+                    "uuid": "8a6db377-7722-44e2-a99b-39b83eb94a3f"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Tracks crossing",
+            "items": [
+                {
+                    "description": "Track [SWCLK] on B.Cu, length 7.6800 mm",
+                    "pos": {
+                        "x": 45.0,
+                        "y": 9.4
+                    },
+                    "uuid": "069c4575-5535-41c7-8c5e-d9f950f41891"
+                },
+                {
+                    "description": "Track [GND] on B.Cu, length 8.0000 mm",
+                    "pos": {
+                        "x": 43.7,
+                        "y": 13.8
+                    },
+                    "uuid": "cf302c9e-b632-4d59-ab25-92dc08f04a5d"
+                }
+            ],
+            "severity": "error",
+            "type": "tracks_crossing"
+        },
+        {
+            "description": "Items shorting two nets (nets PA1 and PA4)",
+            "items": [
+                {
+                    "description": "Track [PA1] on F.Cu, length 7.7000 mm",
+                    "pos": {
+                        "x": 24.05,
+                        "y": 22.05
+                    },
+                    "uuid": "24072462-1641-4b22-b468-d2eddeecb129"
+                },
+                {
+                    "description": "Track [PA4] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 23.97,
+                        "y": 22.3
+                    },
+                    "uuid": "3bc9bae7-ef52-444b-9507-acdc5a0d5935"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.0750 mm)",
+            "items": [
+                {
+                    "description": "Track [LED] on F.Cu, length 0.5500 mm",
+                    "pos": {
+                        "x": 40.4,
+                        "y": 25.4
+                    },
+                    "uuid": "20ebe2bc-4ba6-41dc-bc76-e15f2e3bc7ce"
+                },
+                {
+                    "description": "Pad 2 [N$1] of R2 on F.Cu",
+                    "pos": {
+                        "x": 41.1125,
+                        "y": 26.35
+                    },
+                    "uuid": "7912eed1-a0c6-440d-880e-f09ede82e246"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.0125 mm)",
+            "items": [
+                {
+                    "description": "Track [PA4] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 23.97,
+                        "y": 22.3
+                    },
+                    "uuid": "3bc9bae7-ef52-444b-9507-acdc5a0d5935"
+                },
+                {
+                    "description": "Track [PA1] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 24.6,
+                        "y": 21.5
+                    },
+                    "uuid": "d69b97b0-866a-404d-806d-88320e3b44c7"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Tracks crossing",
+            "items": [
+                {
+                    "description": "Track [PA2] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 25.5,
+                        "y": 22.25
+                    },
+                    "uuid": "034fd043-bcb3-4b8b-9ea4-e9b6783d07c2"
+                },
+                {
+                    "description": "Track [PA4] on F.Cu, length 11.4800 mm",
+                    "pos": {
+                        "x": 35.45,
+                        "y": 22.3
+                    },
+                    "uuid": "6af532be-330a-4d52-9d4d-55c776a37cf6"
+                }
+            ],
+            "severity": "error",
+            "type": "tracks_crossing"
+        },
+        {
+            "description": "Tracks crossing",
+            "items": [
+                {
+                    "description": "Track [PA2] on F.Cu, length 6.0600 mm",
+                    "pos": {
+                        "x": 24.95,
+                        "y": 22.8
+                    },
+                    "uuid": "165e5d04-1400-4da2-9afb-e5fb9f33bf58"
+                },
+                {
+                    "description": "Track [PA4] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 23.97,
+                        "y": 22.3
+                    },
+                    "uuid": "3bc9bae7-ef52-444b-9507-acdc5a0d5935"
+                }
+            ],
+            "severity": "error",
+            "type": "tracks_crossing"
+        },
+        {
+            "description": "Items shorting two nets (nets PA4 and PA2)",
+            "items": [
+                {
+                    "description": "Track [PA4] on F.Cu, length 11.4800 mm",
+                    "pos": {
+                        "x": 35.45,
+                        "y": 22.3
+                    },
+                    "uuid": "6af532be-330a-4d52-9d4d-55c776a37cf6"
+                },
+                {
+                    "description": "Track [PA2] on F.Cu, length 2.9250 mm",
+                    "pos": {
+                        "x": 25.5,
+                        "y": 19.325
+                    },
+                    "uuid": "aa99ecaf-d9f5-40f7-aa4d-a8c30c59db10"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets PA6 and PA3)",
+            "items": [
+                {
+                    "description": "Track [PA6] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 26.51,
+                        "y": 23.05
+                    },
+                    "uuid": "204b4487-05dc-4ec2-9b32-8c7dbc04de32"
+                },
+                {
+                    "description": "Track [PA3] on F.Cu, length 3.0250 mm",
+                    "pos": {
+                        "x": 26.4,
+                        "y": 19.975
+                    },
+                    "uuid": "6a0516bb-a312-415b-b295-427cf27df841"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets PA6 and PA3)",
+            "items": [
+                {
+                    "description": "Track [PA6] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 26.51,
+                        "y": 23.05
+                    },
+                    "uuid": "204b4487-05dc-4ec2-9b32-8c7dbc04de32"
+                },
+                {
+                    "description": "Track [PA3] on F.Cu, length 4.4200 mm",
+                    "pos": {
+                        "x": 25.849999,
+                        "y": 23.55
+                    },
+                    "uuid": "89ad3584-0b82-46f5-b67b-36aae288eb10"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets PA6 and PA3)",
+            "items": [
+                {
+                    "description": "Track [PA6] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 26.51,
+                        "y": 23.05
+                    },
+                    "uuid": "204b4487-05dc-4ec2-9b32-8c7dbc04de32"
+                },
+                {
+                    "description": "Track [PA3] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 26.4,
+                        "y": 23.0
+                    },
+                    "uuid": "e4dd9e88-e540-41ae-b4d6-218e9803c5a5"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets PA4 and PA2)",
+            "items": [
+                {
+                    "description": "Track [PA4] on F.Cu, length 6.3000 mm",
+                    "pos": {
+                        "x": 23.42,
+                        "y": 22.85
+                    },
+                    "uuid": "014f0d0a-11dd-4b0d-8227-50c503161170"
+                },
+                {
+                    "description": "Track [PA2] on F.Cu, length 6.0600 mm",
+                    "pos": {
+                        "x": 24.95,
+                        "y": 22.8
+                    },
+                    "uuid": "165e5d04-1400-4da2-9afb-e5fb9f33bf58"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets PA4 and PA1)",
+            "items": [
+                {
+                    "description": "Track [PA4] on F.Cu, length 11.4800 mm",
+                    "pos": {
+                        "x": 35.45,
+                        "y": 22.3
+                    },
+                    "uuid": "6af532be-330a-4d52-9d4d-55c776a37cf6"
+                },
+                {
+                    "description": "Track [PA1] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 24.6,
+                        "y": 21.5
+                    },
+                    "uuid": "d69b97b0-866a-404d-806d-88320e3b44c7"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.0750 mm)",
+            "items": [
+                {
+                    "description": "Pad 2 [N$1] of R2 on F.Cu",
+                    "pos": {
+                        "x": 41.1125,
+                        "y": 26.35
+                    },
+                    "uuid": "7912eed1-a0c6-440d-880e-f09ede82e246"
+                },
+                {
+                    "description": "Track [LED] on F.Cu, length 0.8062 mm",
+                    "pos": {
+                        "x": 40.4,
+                        "y": 25.95
+                    },
+                    "uuid": "80941925-782a-4a11-a87f-224ad6c0d97c"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets PA6 and PA3)",
+            "items": [
+                {
+                    "description": "Track [PA6] on F.Cu, length 5.5500 mm",
+                    "pos": {
+                        "x": 25.96,
+                        "y": 23.6
+                    },
+                    "uuid": "3dc29732-28d1-4c0c-aeae-7734551dee70"
+                },
+                {
+                    "description": "Track [PA3] on F.Cu, length 4.4200 mm",
+                    "pos": {
+                        "x": 25.849999,
+                        "y": 23.55
+                    },
+                    "uuid": "89ad3584-0b82-46f5-b67b-36aae288eb10"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets PA6 and PA3)",
+            "items": [
+                {
+                    "description": "Track [PA6] on F.Cu, length 9.6900 mm",
+                    "pos": {
+                        "x": 36.2,
+                        "y": 23.05
+                    },
+                    "uuid": "42f1db3c-3d2a-4bcb-b3b4-5a6ee898f724"
+                },
+                {
+                    "description": "Track [PA3] on F.Cu, length 0.7778 mm",
+                    "pos": {
+                        "x": 26.4,
+                        "y": 23.0
+                    },
+                    "uuid": "e4dd9e88-e540-41ae-b4d6-218e9803c5a5"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1227 mm)",
+            "items": [
+                {
+                    "description": "Pad 2 [N$1] of R2 on F.Cu",
+                    "pos": {
+                        "x": 41.1125,
+                        "y": 26.35
+                    },
+                    "uuid": "7912eed1-a0c6-440d-880e-f09ede82e246"
+                },
+                {
+                    "description": "Via [LED] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 40.4,
+                        "y": 25.4
+                    },
+                    "uuid": "d0f16e93-20d4-4ae2-96a2-e1a8b4f3498b"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Tracks crossing",
+            "items": [
+                {
+                    "description": "Track [LED] on B.Cu, length 4.2500 mm",
+                    "pos": {
+                        "x": 40.4,
+                        "y": 21.15
+                    },
+                    "uuid": "29fefe9d-3a38-4a6c-8c39-f831296030bf"
+                },
+                {
+                    "description": "Track [GND] on B.Cu, length 44.2000 mm",
+                    "pos": {
+                        "x": 3.0,
+                        "y": 23.2
+                    },
+                    "uuid": "f4e30788-818f-41cf-b05e-d5caeca99bd9"
+                }
+            ],
+            "severity": "error",
+            "type": "tracks_crossing"
+        },
+        {
+            "description": "Tracks crossing",
+            "items": [
+                {
+                    "description": "Track [3V3] on B.Cu, length 42.2500 mm",
+                    "pos": {
+                        "x": 8.6,
+                        "y": 20.2
+                    },
+                    "uuid": "8a6db377-7722-44e2-a99b-39b83eb94a3f"
+                },
+                {
+                    "description": "Track [LED] on B.Cu, length 2.3750 mm",
+                    "pos": {
+                        "x": 35.2,
+                        "y": 18.775
+                    },
+                    "uuid": "8b6dbb1d-bd3f-40d4-93be-600d6e299115"
+                }
+            ],
+            "severity": "error",
+            "type": "tracks_crossing"
+        },
+        {
+            "description": "Items shorting two nets (nets GND and 3V3)",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 22.4,
+                        "y": 20.35
+                    },
+                    "uuid": "77f79852-2863-4dc1-9f76-6251036e7d25"
+                },
+                {
+                    "description": "Track [3V3] on B.Cu, length 42.2500 mm",
+                    "pos": {
+                        "x": 8.6,
+                        "y": 20.2
+                    },
+                    "uuid": "8a6db377-7722-44e2-a99b-39b83eb94a3f"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets GND and 3V3)",
+            "items": [
+                {
+                    "description": "Track [GND] on B.Cu, length 2.8500 mm",
+                    "pos": {
+                        "x": 22.4,
+                        "y": 20.35
+                    },
+                    "uuid": "859db3eb-235f-41c7-8326-cf68a89c1560"
+                },
+                {
+                    "description": "Track [3V3] on B.Cu, length 42.2500 mm",
+                    "pos": {
+                        "x": 8.6,
+                        "y": 20.2
+                    },
+                    "uuid": "8a6db377-7722-44e2-a99b-39b83eb94a3f"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets GND and 3V3)",
+            "items": [
+                {
+                    "description": "Track [GND] on B.Cu, length 8.0000 mm",
+                    "pos": {
+                        "x": 43.7,
+                        "y": 13.8
+                    },
+                    "uuid": "cf302c9e-b632-4d59-ab25-92dc08f04a5d"
+                },
+                {
+                    "description": "PTH pad 1 [3V3] of J2",
+                    "pos": {
+                        "x": 47.2,
+                        "y": 12.8
+                    },
+                    "uuid": "e023288e-8dee-48d0-89e6-6815ef045c0b"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Items shorting two nets (nets 3V3 and GND)",
+            "items": [
+                {
+                    "description": "Track [3V3] on B.Cu, length 42.2500 mm",
+                    "pos": {
+                        "x": 8.6,
+                        "y": 20.2
+                    },
+                    "uuid": "8a6db377-7722-44e2-a99b-39b83eb94a3f"
+                },
+                {
+                    "description": "Track [GND] on B.Cu, length 0.7800 mm",
+                    "pos": {
+                        "x": 49.4,
+                        "y": 21.2
+                    },
+                    "uuid": "fdd1b387-fde6-48a6-a4e7-3341f3cc68e6"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        }
+    ]
 }

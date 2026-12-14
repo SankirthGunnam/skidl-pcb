@@ -2,26 +2,73 @@
   "outline": {
     "x": 0.0,
     "y": 0.0,
-    "width": 58.0,
-    "height": 44.0
+    "width": 53.0,
+    "height": 33.2,
+    "corner_radius": 2.0,
+    "mounting_holes": [
+      {"x": 5.2, "y": 5.2, "drill": 3.2},
+      {"x": 48.5, "y": 5.2, "drill": 3.2},
+      {"x": 5.2, "y": 28.0, "drill": 3.2},
+      {"x": 48.5, "y": 28.0, "drill": 3.2}
+    ]
   },
+  "grid": {
+    "columns": [1.0, 9.0, 19.35, 35.65, 44.70, 52.35],
+    "rows": [1.05, 21.05, 31.7],
+    "gutter": 0.5
+  },
+  "groups": {
+    "POWER": {
+      "members": ["J1", "U2", "C1", "C2"],
+      "cell": [1, 1, 1, 2],
+      "label_at": [12.4, 19.45]
+    },
+    "STM32 MCU": {
+      "members": ["U1", "C3"],
+      "cell": [1, 3],
+      "label_at": [27.5, 6.75]
+    },
+    "RESET": {
+      "members": ["R1", "SW1"],
+      "cell": [1, 4],
+      "wrap_title": true,
+      "label_at": [40.2, 3.15]
+    },
+    "STATUS LED": {
+      "members": ["R2", "D1"],
+      "cell": [2, 4],
+      "wrap_title": true,
+      "label_at": [40.2, 23.35]
+    },
+    "SWD DEBUG": {
+      "members": ["J2"],
+      "cell": [1, 5, 2, 1],
+      "wrap_title": true,
+      "label_at": [48.5, 24.4]
+    },
+    "GPIO": {
+      "members": ["J3"],
+      "cell": [2, 1, 1, 3],
+      "label_at": [18.4, 23.4]
+    }
+  },
+  "notes": "Reserve the left edge for 5 V entry and regulation. Put the MCU and its local bypass together between power and the right-side debug header. Reset sits in R1 C4, with the status LED below it in R2 C4. GPIO occupies R2 C1-C3 and faces the shortened bottom edge. Leave the corner mounting hardware clear.",
   "rules": {
     "clearance": 0.2,
     "track_width": 0.25
   },
   "parts": {
-    "J1": {"x": 4.0, "y": 5.0, "rotation": 0},
+    "J1": {"x": 4.5, "y": 12.2, "rotation": 0, "reference_at": [4.5, 18.7]},
     "U2": {"x": 14.0, "y": 8.0, "rotation": 0},
-    "C1": {"x": 8.0, "y": 16.0, "rotation": 90},
+    "C1": {"x": 8.2, "y": 17.2, "rotation": 90},
     "C2": {"x": 15.2, "y": 16.2, "rotation": 90},
-    "C3": {"x": 22.5, "y": 10.4, "rotation": 0},
+    "C3": {"x": 25.05, "y": 14.2, "rotation": 180, "reference_at": [25.1, 12.0]},
     "U1": {"x": 31.0, "y": 16.5, "rotation": 0},
-    "R1": {"x": 22.5, "y": 23.0, "rotation": 0},
-    "SW1": {"x": 22.5, "y": 28.2, "rotation": 0},
-    "R2": {"x": 39.5, "y": 17.5, "rotation": 0},
-    "D1": {"x": 39.5, "y": 21.8, "rotation": 0},
-    "J2": {"x": 53.0, "y": 5.0, "rotation": 0},
-    "J3": {"x": 6.0, "y": 38.0, "rotation": 90}
-  },
-  "notes": "Power on the left, MCU in the center, SWD on the right, GPIO header along the bottom."
+    "R1": {"x": 41.3, "y": 6.3, "rotation": 90, "reference_at": [43.35, 6.3]},
+    "SW1": {"x": 41.3, "y": 12.6, "rotation": 90, "reference_at": [38.55, 12.6]},
+    "R2": {"x": 40.2, "y": 26.35, "rotation": 0, "reference_at": [42.7, 26.35]},
+    "D1": {"x": 40.2, "y": 29.35, "rotation": 0, "reference_at": [42.7, 29.35]},
+    "J2": {"x": 47.2, "y": 12.8, "rotation": 0},
+    "J3": {"x": 10.72, "y": 29.15, "rotation": 90, "reference_at": [10.72, 26.55]}
+  }
 }

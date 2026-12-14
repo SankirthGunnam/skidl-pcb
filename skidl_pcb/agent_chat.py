@@ -142,7 +142,9 @@ def _legacy_key(data: dict) -> str:
     if not match:
         return "_workspace"
     name = match.group(1)
-    if name != "template" and (ROOT / "boards" / name / "board.py").is_file():
+    from skidl_pcb.projects import board_dir
+
+    if name != "template" and board_dir(name) is not None:
         return name
     return "_workspace"
 

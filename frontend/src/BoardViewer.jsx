@@ -249,7 +249,7 @@ export default function BoardViewer({ item, indexLabel, fitToken, onStep }) {
         <button type="button" className="icon-button zoom-control" title="Zoom out" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.25)}>−</button>
         <div className="zoom-readout">{zoomLabel}</div>
         <button type="button" className="icon-button zoom-control" title="Zoom in" aria-label="Zoom in" onClick={() => zoomBy(1.25)}>+</button>
-        <button type="button" className={fitted ? "primary" : ""} title="Fit the view" onClick={fit}>Fit</button>
+        <button type="button" className={fitted ? "active" : ""} title="Fit the view" onClick={fit}>Fit</button>
       </div>
       <div className="viewport" ref={viewportRef} onDoubleClick={fit}>
         <div id="stage" ref={stageRef} />

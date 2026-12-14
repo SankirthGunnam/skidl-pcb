@@ -321,25 +321,42 @@ export default function App() {
   });
 
   async function createProject(name, fromChat) {
-    const response = await fetch("/api/projects", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
-    });
-    if (!response.ok) {
-      const message = await readError(response);
+    if (!name) {
+      const message = "Enter a project name.";
       if (fromChat) setChatNotice(message);
       else setProjectStatus(message);
       return false;
     }
-    openBoard(name);
+    let response;
+    try {
+      response = await fetch("/api/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+    } catch {
+      const message = "The project was not created.";
+      if (fromChat) setChatNotice(message);
+      else setProjectStatus(message);
+      return false;
+    }
+    if (!response.ok) {
+      const message = await readError(response);
+      if (fromChat) setChatNotice(message);
+      else setProjectStatus(message || "The project was not created.");
+      return false;
+    }
+    await loadStatus();
     if (fromChat) {
+      openBoard(name);
       setActivity("chat");
       setSidebarOpen(true);
       remember("pcb-activity", "chat");
       remember("pcb-sidebar", "open");
       setChatNotice("Created " + name + ". This project has its own Cursor session.");
     } else {
+      setBoardName(name);
+      remember("pcb-board", name);
       setProjectStatus("Created " + name + ".");
     }
     return true;
@@ -530,9 +547,24 @@ export default function App() {
   return (
     <>
       <header className="topbar">
+        <button
+          type="button"
+          className="icon-button menu-button"
+          aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+          onClick={() => {
+            if (sidebarOpen) {
+              closeSheet();
+              return;
+            }
+            setSidebarOpen(true);
+            remember("pcb-sidebar", "open");
+          }}
+        >
+          ☰
+        </button>
         <div className="brand">
-          <strong>SKiDL PCB</strong>
-          <span>Board viewer</span>
+          <strong>{boardName || "SKiDL PCB"}</strong>
+          <span>{view ? viewLabel(view) : "Board viewer"}</span>
         </div>
         <label className="board-pick">
           <span>Board</span>
@@ -582,6 +614,13 @@ export default function App() {
 
         <aside className="sidebar">
           <div className="sidebar-resizer" id="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" tabIndex={0} onPointerDown={startResize} />
+          <nav className="drawer-tabs" aria-label="Sections">
+            {Object.keys(SIDE_TITLES).map((name) => (
+              <button key={name} type="button" data-activity={name} className={activity === name ? "active" : ""} onClick={() => chooseActivity(name)}>
+                {SIDE_TITLES[name]}
+              </button>
+            ))}
+          </nav>
           <div className="side-head">
             <h2 id="side-title">{SIDE_TITLES[activity] || "Views"}</h2>
             <div className="side-actions">
@@ -770,67 +809,22 @@ export default function App() {
                 ) : null}
                 {!(chat.messages || []).length && !waiting ? <p className="chat-empty">Ask about this project. Type / for commands.</p> : null}
               </div>
-              <form
-                id="chat-form"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  sendDraft();
-                }}
-              >
-                <div className="composer-meta">
-                  <span className={"sev-chip sev-" + noteSeverity}>{noteSeverity}</span>
-                  {models.length ? (
-                    <label className="model-pick">
-                      Model
-                      <select value={model} onChange={(event) => setModel(event.target.value)}>
-                        <option value="">Default model</option>
-                        {models.map((item) => <option key={item.id} value={item.id}>{item.name || item.id}</option>)}
-                      </select>
-                    </label>
-                  ) : null}
-                  <span className="muted">Type / for commands</span>
-                </div>
-                {query !== null ? (
-                  <div className="slash-menu" id="chat-slash">
-                    <p className="slash-title">Commands</p>
-                    {commands.length ? commands.map((command, index) => (
-                      <button type="button" key={command.name} className={index === slashIndex ? "active" : ""} onClick={() => applySlash(command.name)}>
-                        <span className="cmd">/{command.name}</span>
-                        <span className="muted">{command.hint}</span>
-                      </button>
-                    )) : <p className="muted" style={{ margin: "4px 8px" }}>No matching command</p>}
-                  </div>
-                ) : null}
-                <div className="chat-composer">
-                  <button type="button" id="chat-slash-open" aria-label="Slash commands" title="Slash commands" onClick={() => { setDraft("/"); setSlashIndex(0); }}>/</button>
-                  <textarea
-                    id="chat-text"
-                    maxLength={4000}
-                    rows={1}
-                    placeholder="Type / for commands"
-                    value={draft}
-                    onChange={(event) => { setDraft(event.target.value); setSlashIndex(0); }}
-                    onKeyDown={(event) => {
-                      if (query !== null && (event.key === "ArrowDown" || event.key === "ArrowUp") && commands.length) {
-                        event.preventDefault();
-                        const delta = event.key === "ArrowDown" ? 1 : -1;
-                        setSlashIndex((current) => (current + delta + commands.length) % commands.length);
-                      } else if (query !== null && (event.key === "Enter" || event.key === "Tab") && commands.length) {
-                        event.preventDefault();
-                        applySlash(commands[Math.min(slashIndex, commands.length - 1)].name);
-                      } else if (event.key === "Enter" && !event.shiftKey) {
-                        event.preventDefault();
-                        event.currentTarget.form.requestSubmit();
-                      }
-                    }}
-                  />
-                  <button type="submit" className="primary" id="chat-send" aria-label="Send" title="Send">↑</button>
-                </div>
-                <div className="composer-status">{chatStatus}</div>
-              </form>
             </section>
           ) : null}
         </aside>
+
+        <nav className="phone-rail" aria-label="Sections">
+          {Object.keys(SIDE_TITLES).map((name) => {
+            const active = sidebarOpen && activity === name;
+            return (
+              <button key={name} type="button" data-activity={name} title={SIDE_TITLES[name]} aria-label={SIDE_TITLES[name]} aria-pressed={active} className={active ? "active" : ""} onClick={() => chooseActivity(name)}>
+                {ICONS[name]}
+                {name === "checks" && (errors || warnings) ? <span className={"badge" + (errors ? " error" : "")}>{problems.length}</span> : null}
+                {name === "chat" && openNotes ? <span className="badge">{openNotes}</span> : null}
+              </button>
+            );
+          })}
+        </nav>
 
         <section className="editor">
           {editor === "overview" ? (
@@ -919,6 +913,71 @@ export default function App() {
           )}
         </div>
       </footer>
+      <form
+        id="chat-form"
+        className="composer-dock"
+        onSubmit={(event) => {
+          event.preventDefault();
+          sendDraft();
+        }}
+      >
+        {query !== null ? (
+          <div className="slash-menu" id="chat-slash">
+            <p className="slash-title">Commands</p>
+            {commands.length ? commands.map((command, index) => (
+              <button type="button" key={command.name} className={index === slashIndex ? "active" : ""} onClick={() => applySlash(command.name)}>
+                <span className="cmd">/{command.name}</span>
+                <span className="muted">{command.hint}</span>
+              </button>
+            )) : <p className="muted" style={{ margin: "4px 8px" }}>No matching command</p>}
+          </div>
+        ) : null}
+        <textarea
+          id="chat-text"
+          maxLength={4000}
+          rows={1}
+          placeholder="Ask about this board"
+          value={draft}
+          onFocus={() => {
+            if (activity !== "chat") {
+              setActivity("chat");
+              remember("pcb-activity", "chat");
+            }
+            if (!sidebarOpen) {
+              setSidebarOpen(true);
+              remember("pcb-sidebar", "open");
+            }
+          }}
+          onChange={(event) => { setDraft(event.target.value); setSlashIndex(0); }}
+          onKeyDown={(event) => {
+            if (query !== null && (event.key === "ArrowDown" || event.key === "ArrowUp") && commands.length) {
+              event.preventDefault();
+              const delta = event.key === "ArrowDown" ? 1 : -1;
+              setSlashIndex((current) => (current + delta + commands.length) % commands.length);
+            } else if (query !== null && (event.key === "Enter" || event.key === "Tab") && commands.length) {
+              event.preventDefault();
+              applySlash(commands[Math.min(slashIndex, commands.length - 1)].name);
+            } else if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              event.currentTarget.form.requestSubmit();
+            }
+          }}
+        />
+        <div className="composer-row">
+          <button type="button" id="chat-slash-open" aria-label="Slash commands" title="Slash commands" onClick={() => { setDraft("/"); setSlashIndex(0); }}>+</button>
+          <label className="model-pick">
+            <select value={model} onChange={(event) => setModel(event.target.value)} aria-label="Model">
+              <option value="">Auto</option>
+              {models.map((item) => <option key={item.id} value={item.id}>{item.name || item.id}</option>)}
+            </select>
+          </label>
+          <span className="composer-status">{phone && !chatNotice && !chatSending && !chat.busy ? "" : chatStatus}</span>
+          <button type="button" id="chat-voice" aria-label="Voice input" title="Voice input is not available" onClick={() => setChatNotice("Voice input is not available.")}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3z" /><path d="M6 11a6 6 0 0 0 12 0" /><path d="M12 17v3" /></svg>
+          </button>
+          <button type="submit" id="chat-send" aria-label="Send" title="Send">↑</button>
+        </div>
+      </form>
       </div>
     </>
   );

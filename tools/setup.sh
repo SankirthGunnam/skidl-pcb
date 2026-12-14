@@ -15,6 +15,11 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/pip install -e .
 
+if command -v npm >/dev/null 2>&1; then
+  npm --prefix frontend install
+  npm --prefix frontend run build
+fi
+
 echo
 echo "Setup complete."
 echo "Start the editor with:  .venv/bin/python -m skidl_pcb.cli run --foreground"

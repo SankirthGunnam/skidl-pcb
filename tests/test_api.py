@@ -20,15 +20,19 @@ def test_health_and_viewer() -> None:
         page = client.get("/")
         assert page.status_code == 200
         assert "SKiDL PCB" in page.text
-        assert "/static/app.js" in page.text
+        assert 'id="root"' in page.text
+        assert "/static/assets/" in page.text
 
-        styles = client.get("/static/styles.css")
-        assert styles.status_code == 200
-        assert "--accent" in styles.text
-
-        script = client.get("/static/app.js")
+        asset = page.text.split('src="')[1].split('"')[0]
+        script = client.get(asset)
         assert script.status_code == 200
         assert "/api/stream" in script.text
+
+        styles = [part.split('"')[0] for part in page.text.split('href="')[1:] if "/static/" in part]
+        assert styles
+        sheet = client.get(styles[0])
+        assert sheet.status_code == 200
+        assert "--accent" in sheet.text
 
 
 def test_status_and_docs() -> None:

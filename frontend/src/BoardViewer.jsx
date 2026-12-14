@@ -33,7 +33,9 @@ export default function BoardViewer({ item, indexLabel, fitToken, onStep }) {
   const [zoomLabel, setZoomLabel] = useState("100%");
   const [fitted, setFitted] = useState(true);
   const [ready, setReady] = useState(false);
-  const [title, setTitle] = useState("No view");
+  const source = item ? viewSrc(item) : "";
+  const kind = item ? item.group : "";
+  const title = item ? viewLabel(item) : "No view";
 
   function paint() {
     const stage = stageRef.current;
@@ -89,23 +91,21 @@ export default function BoardViewer({ item, indexLabel, fitToken, onStep }) {
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return undefined;
-    if (!item) {
+    if (!source) {
       stage.replaceChildren();
       stage.style.display = "none";
       setReady(false);
-      setTitle("No view");
       return undefined;
     }
     let cancelled = false;
-    const token = viewSrc(item);
-    setTitle(viewLabel(item));
+    const token = source;
     stage.style.display = "block";
-    stage.classList.toggle("dark-art", item.group === "3D");
+    stage.classList.toggle("dark-art", kind === "3D");
 
     async function load() {
       if (item.url.endsWith(".png")) {
         const image = new Image();
-        image.alt = item.title;
+        image.alt = title;
         await new Promise((resolve, reject) => {
           image.onload = resolve;
           image.onerror = reject;
@@ -151,7 +151,7 @@ export default function BoardViewer({ item, indexLabel, fitToken, onStep }) {
     return () => {
       cancelled = true;
     };
-  }, [item]);
+  }, [source, kind, title]);
 
   useEffect(() => {
     if (!ready) return undefined;

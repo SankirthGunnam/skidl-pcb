@@ -201,12 +201,9 @@ def _recent_events(limit: int = 30) -> list[dict]:
 
 
 def _board_dirs() -> list[Path]:
-    if not BOARDS.is_dir():
-        return []
-    return sorted(
-        path for path in BOARDS.iterdir()
-        if path.is_dir() and (path / "board.py").is_file() and path.name != "template"
-    )
+    from skidl_pcb.projects import iter_board_dirs
+
+    return iter_board_dirs()
 
 
 def _fingerprint(board_dir: Path) -> str:
@@ -381,7 +378,10 @@ def _export_views(board_dir: Path, out_dir: Path) -> dict:
         sheets = sorted(sch_dir.glob("*.svg"), key=lambda path: (path.stem != name, path.name))
         for svg in sheets:
             target = out_dir / f"schematic-{svg.name}"
-            shutil.copyfile(svg, target)
+            try:
+                shutil.copyfile(svg, target)
+            except OSError:
+                continue
             title = "Schematic" if svg.stem == name else f"Schematic · {svg.stem.removeprefix(name + '-')}"
             item = _view(name, target, title)
             if item:

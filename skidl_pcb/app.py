@@ -19,7 +19,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from skidl_pcb.access import limit_writes, require_viewer
 from skidl_pcb.agent_chat import snapshot as chat_snapshot, start_message
 from skidl_pcb.cursor_api import api_key, list_models
-from skidl_pcb.projects import create_project, project_count
+from skidl_pcb.projects import board_dir, create_project, project_count
 from skidl_pcb.watch import (
     BOARD_NAME,
     BOARDS,
@@ -35,6 +35,7 @@ from skidl_pcb.watch import (
     _now,
     _set_feedback_status,
     note_count,
+    check_boards,
     watch_loop,
 )
 
@@ -204,6 +205,12 @@ def post_project(body: ProjectBody, current: dict = Depends(viewer)) -> dict:
         create_project(name)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
+    except OSError as exc:
+        raise HTTPException(500, "The project folder could not be created.") from exc
+    try:
+        check_boards(force=True)
+    except OSError:
+        pass
     return {"name": name}
 
 
@@ -226,7 +233,7 @@ def post_feedback(body: FeedbackBody, current: dict = Depends(viewer)) -> dict:
     board = body.board.strip()
     text = body.text.strip()
     severity = body.severity.lower()
-    if not _valid_board(board) or not (BOARDS / board / "board.py").is_file():
+    if not _valid_board(board) or board_dir(board) is None:
         raise HTTPException(400, "unknown board")
     if not text:
         raise HTTPException(400, "note text required")

@@ -68,6 +68,22 @@ def test_project_name_validation() -> None:
         assert missing.status_code == 400
 
 
+def test_project_create_when_boards_are_read_only(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr("skidl_pcb.projects._writable", lambda path: False)
+    monkeypatch.setattr("skidl_pcb.watch.STATE_BASE", tmp_path)
+    name = "hosted-board"
+    with TestClient(app) as client:
+        created = client.post("/api/projects", json={"name": name})
+        assert created.status_code == 200
+        assert created.json()["name"] == name
+        assert (tmp_path / "projects" / name / "board.py").is_file()
+        assert not (Path("boards") / name).exists()
+
+        status = client.get("/api/status")
+        assert status.status_code == 200
+        assert any(board["name"] == name for board in status.json()["boards"])
+
+
 def test_feedback_and_chat_validation() -> None:
     with TestClient(app) as client:
         note = client.post("/api/feedback", json={"board": "no-such-board", "text": "hello"})

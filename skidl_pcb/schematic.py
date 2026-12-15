@@ -227,6 +227,10 @@ class Schematic:
                 line((start, y), (end, y))
 
     def write_and_check(self):
+        title = field(self.sheet, "title_block")
+        name = field(title, "title")[1].strip() if children(title, "title") else ""
+        if not name:
+            raise ValueError("Schematic title block must name the circuit")
         if self.placed != self.symbols.keys():
             raise ValueError(f"Unplaced schematic symbols: {self.symbols.keys() - self.placed}")
         self._draw_panels()

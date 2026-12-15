@@ -371,6 +371,7 @@ def _export_views(board_dir: Path, out_dir: Path) -> dict:
         if sch_dir.exists():
             shutil.rmtree(sch_dir)
         sch_dir.mkdir()
+        # Keep the drawing sheet. The title block lives in its lower-right corner.
         _run([
             "kicad-cli", "sch", "export", "svg",
             "--output", str(sch_dir),

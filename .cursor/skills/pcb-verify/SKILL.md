@@ -17,7 +17,7 @@ kicad-cli sch erc --severity-all --format json --output /tmp/<name>-erc.json boa
 
 Fix ERC errors in `board.py`, then generate and lay out the board again.
 
-Also inspect the exported schematic. The sheet should read left to right, with power above the return, named functional blocks, horizontal references and values, junction dots only on connected wires, and no four-way joins. Each used signal that matters to layout or debug should have a short net name. Unused pins should be visibly unused. The title block should name the circuit.
+Also inspect the exported schematic. The sheet should read left to right, with power above the return, named functional blocks, horizontal references and values, junction dots only on connected wires, and no four-way joins. Each used signal that matters to layout or debug should have a short net name. Unused pins should be visibly unused. The export must include the drawing sheet, and the title block in the lower-right corner must name the circuit. A heading drawn on the sheet does not replace that title block.
 
 These generated warnings can remain when they are the only schematic warnings:
 

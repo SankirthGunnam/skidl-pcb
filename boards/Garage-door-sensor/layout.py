@@ -123,8 +123,18 @@ def _apply_rules(board) -> None:
 
 
 def _gnd_escape(board, pad_xy, via_xy) -> None:
+    """Drop to the pour with an orthogonal stub into the pad and into the via."""
     gnd = _net(board, "GND")
-    _poly(board, [pad_xy, via_xy], gnd, 0.3)
+    if abs(pad_xy[0] - via_xy[0]) < 0.05 or abs(pad_xy[1] - via_xy[1]) < 0.05:
+        points = [pad_xy, via_xy]
+    else:
+        # Prefer leaving the pad along its nearer axis, then turn to the via.
+        if abs(pad_xy[0] - via_xy[0]) <= abs(pad_xy[1] - via_xy[1]):
+            corner = (via_xy[0], pad_xy[1])
+        else:
+            corner = (pad_xy[0], via_xy[1])
+        points = [pad_xy, corner, via_xy]
+    _poly(board, points, gnd, 0.3)
     _via(board, via_xy, gnd)
 
 
@@ -192,7 +202,7 @@ def _route(board) -> None:
         via_xy = (2.8, p(ref, "1")[1])
         _via(board, via_xy, v33)
         _poly(board, [via_xy, p(ref, "1")], v33, 0.35)
-    _poly(board, [p("J3", "1"), (11.6, 64.6), (p("R4", "1")[0], 64.6), p("R4", "1")], v33, 0.3)
+    _poly(board, [p("J3", "1"), (p("R4", "1")[0], p("J3", "1")[1]), p("R4", "1")], v33, 0.3)
     cross_top = (36.2, 43.6)
     pull_via = (36.2, 47.0)
     _via(board, cross_top, v33)

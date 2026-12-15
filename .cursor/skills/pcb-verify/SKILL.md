@@ -35,7 +35,7 @@ kicad-cli pcb drc --severity-all --format json --output /tmp/<name>-drc.json boa
 
 Read `violations` and `unconnected_items`. The board is clean only when both lists are empty. Fix clearance, overlap, outline, and unrouted pads in the layout, then run DRC again.
 
-Generation installs the native KiCad rule `No acute track joints` beside the PCB. DRC checks the inside angle between connected tracks on the same copper layer; below 90° is an error. Both diagonal slopes are legal. The limit allows square T junctions, so also check that ordinary route bends use 45° changes of heading or smooth curves.
+Generation installs the native KiCad rule `No acute track joints` beside the PCB. DRC checks the inside angle between connected tracks on the same copper layer; below 90° is an error. Both diagonal slopes are legal. The limit allows square T junctions, so also check that ordinary route bends use 45° changes of heading or smooth curves. Also check that every track segment that ends on a pad or via is horizontal or vertical; a diagonal entry into a node is not finished routing.
 
 Also check the outline. Edge.Cuts uses rounded corners, and the board has the mounting holes from `placement.json`. A square outline or a missing mounting hole means the layout is not finished.
 

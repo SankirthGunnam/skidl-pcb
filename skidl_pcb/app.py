@@ -191,7 +191,13 @@ def view_file(board: str, filename: str, _viewer: dict = Depends(viewer)) -> Fil
             break
     if target is None:
         raise HTTPException(404, "not found")
-    media = "image/png" if target.suffix == ".png" else "image/svg+xml"
+    suffix = target.suffix.lower()
+    if suffix == ".svg":
+        media = "image/svg+xml"
+    elif suffix in {".jpg", ".jpeg"}:
+        media = "image/jpeg"
+    else:
+        media = "image/png"
     return FileResponse(target, media_type=media)
 
 

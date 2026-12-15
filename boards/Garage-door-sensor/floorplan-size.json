@@ -1,0 +1,603 @@
+{
+  "note": "Sizing estimate only, not a placement or routability guarantee. Blocks use oriented bounding rectangles, reference and title strips, and routing lanes. Check connector access, mounting pattern, clearances and routing before fixing the outline.",
+  "sizing": {
+    "routing_gap": 1.0,
+    "group_margin": 1.0,
+    "label_height": 1.0,
+    "label_gap": 0.4,
+    "gutter": 1.2,
+    "edge_margin": 1.5,
+    "hardware_clearance": 0.5,
+    "fallback_margin": 0.5,
+    "board_aspect": 1.35
+  },
+  "footprints": {
+    "C1": {
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "rotation_deg": 90.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.664,
+      "width_mm": 1.96,
+      "height_mm": 3.4
+    },
+    "C2": {
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "rotation_deg": 90.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.664,
+      "width_mm": 1.96,
+      "height_mm": 3.4
+    },
+    "C3": {
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "rotation_deg": 90.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.664,
+      "width_mm": 1.96,
+      "height_mm": 3.4
+    },
+    "C4": {
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.664,
+      "width_mm": 3.4,
+      "height_mm": 1.96
+    },
+    "C5": {
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.664,
+      "width_mm": 3.4,
+      "height_mm": 1.96
+    },
+    "C6": {
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.664,
+      "width_mm": 3.4,
+      "height_mm": 1.96
+    },
+    "D1": {
+      "footprint": "LED_SMD:LED_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.384,
+      "width_mm": 3.36,
+      "height_mm": 1.9
+    },
+    "D2": {
+      "footprint": "LED_SMD:LED_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.384,
+      "width_mm": 3.36,
+      "height_mm": 1.9
+    },
+    "D3": {
+      "footprint": "Diode_SMD:D_SOD-123",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 10.81,
+      "width_mm": 4.7,
+      "height_mm": 2.3
+    },
+    "D4": {
+      "footprint": "Diode_SMD:D_SOD-123",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 10.81,
+      "width_mm": 4.7,
+      "height_mm": 2.3
+    },
+    "J1": {
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 21.5586,
+      "width_mm": 3.54,
+      "height_mm": 6.09
+    },
+    "J2": {
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 39.5064,
+      "width_mm": 3.54,
+      "height_mm": 11.16
+    },
+    "J3": {
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 30.5148,
+      "width_mm": 3.54,
+      "height_mm": 8.62
+    },
+    "J4": {
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 39.5064,
+      "width_mm": 3.54,
+      "height_mm": 11.16
+    },
+    "J5": {
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 21.5586,
+      "width_mm": 3.54,
+      "height_mm": 6.09
+    },
+    "J6": {
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 21.5586,
+      "width_mm": 3.54,
+      "height_mm": 6.09
+    },
+    "K1": {
+      "footprint": "Relay_THT:Relay_SPDT_Hongfa_JQC-3FF_0XX-1Z",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 320.76,
+      "width_mm": 19.8,
+      "height_mm": 16.2
+    },
+    "K2": {
+      "footprint": "Relay_THT:Relay_SPDT_Hongfa_JQC-3FF_0XX-1Z",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 320.76,
+      "width_mm": 19.8,
+      "height_mm": 16.2
+    },
+    "Q1": {
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 9.5396,
+      "width_mm": 3.86,
+      "height_mm": 3.4
+    },
+    "Q2": {
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 9.5396,
+      "width_mm": 3.86,
+      "height_mm": 3.4
+    },
+    "R1": {
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.384,
+      "width_mm": 3.36,
+      "height_mm": 1.9
+    },
+    "R2": {
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.384,
+      "width_mm": 3.36,
+      "height_mm": 1.9
+    },
+    "R3": {
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.384,
+      "width_mm": 3.36,
+      "height_mm": 1.9
+    },
+    "R4": {
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.384,
+      "width_mm": 3.36,
+      "height_mm": 1.9
+    },
+    "R5": {
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.384,
+      "width_mm": 3.36,
+      "height_mm": 1.9
+    },
+    "R6": {
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.384,
+      "width_mm": 3.36,
+      "height_mm": 1.9
+    },
+    "R7": {
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.384,
+      "width_mm": 3.36,
+      "height_mm": 1.9
+    },
+    "R8": {
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.384,
+      "width_mm": 3.36,
+      "height_mm": 1.9
+    },
+    "R9": {
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 6.384,
+      "width_mm": 3.36,
+      "height_mm": 1.9
+    },
+    "SW1": {
+      "footprint": "Button_Switch_THT:SW_PUSH_6mm",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 71.25,
+      "width_mm": 9.5,
+      "height_mm": 7.5
+    },
+    "SW2": {
+      "footprint": "Button_Switch_THT:SW_PUSH_6mm",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 71.25,
+      "width_mm": 9.5,
+      "height_mm": 7.5
+    },
+    "U1": {
+      "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 63.36,
+      "width_mm": 8.8,
+      "height_mm": 7.2
+    },
+    "U2": {
+      "footprint": "RF_Module:ESP32-WROOM-32",
+      "rotation_deg": 0.0,
+      "source": "courtyard",
+      "layers": [
+        "F.Courtyard"
+      ],
+      "occupied_mm2": 1401.165,
+      "width_mm": 48.0,
+      "height_mm": 41.25
+    }
+  },
+  "groups": {
+    "CLOSE RELAY": {
+      "members": [
+        "D4",
+        "J6",
+        "K2",
+        "Q2",
+        "R9"
+      ],
+      "occupied_mm2": 369.0522,
+      "width_mm": 21.8,
+      "height_mm": 33.189444,
+      "area_mm2": 723.529879,
+      "member_rows": [
+        [
+          "K2"
+        ],
+        [
+          "J6",
+          "Q2",
+          "D4",
+          "R9"
+        ]
+      ],
+      "x_mm": 1.5,
+      "y_mm": 67.4395
+    },
+    "ESP32 MCU": {
+      "members": [
+        "C5",
+        "C6",
+        "D2",
+        "R2",
+        "R3",
+        "R7",
+        "SW1",
+        "SW2",
+        "U2"
+      ],
+      "occupied_mm2": 1582.529,
+      "width_mm": 50.0,
+      "height_mm": 58.0395,
+      "area_mm2": 2901.975,
+      "member_rows": [
+        [
+          "U2"
+        ],
+        [
+          "SW1",
+          "SW2",
+          "C5",
+          "C6",
+          "D2",
+          "R2",
+          "R3",
+          "R7"
+        ]
+      ],
+      "x_mm": 1.5,
+      "y_mm": 8.2
+    },
+    "OPEN RELAY": {
+      "members": [
+        "D3",
+        "J5",
+        "K1",
+        "Q1",
+        "R8"
+      ],
+      "occupied_mm2": 369.0522,
+      "width_mm": 21.8,
+      "height_mm": 33.189444,
+      "area_mm2": 723.529879,
+      "member_rows": [
+        [
+          "K1"
+        ],
+        [
+          "J5",
+          "Q1",
+          "D3",
+          "R8"
+        ]
+      ],
+      "x_mm": 24.5,
+      "y_mm": 67.4395
+    },
+    "POWER": {
+      "members": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "D1",
+        "J1",
+        "R1",
+        "U1"
+      ],
+      "occupied_mm2": 124.3426,
+      "width_mm": 15.34,
+      "height_mm": 24.886,
+      "area_mm2": 381.75124,
+      "member_rows": [
+        [
+          "U1",
+          "J1"
+        ],
+        [
+          "C1",
+          "C2",
+          "C3",
+          "C4"
+        ],
+        [
+          "D1",
+          "R1"
+        ]
+      ],
+      "x_mm": 52.7,
+      "y_mm": 8.2
+    },
+    "SENSORS": {
+      "members": [
+        "J2",
+        "J3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "occupied_mm2": 89.1732,
+      "width_mm": 14.08,
+      "height_mm": 22.3495,
+      "area_mm2": 314.68096,
+      "member_rows": [
+        [
+          "J2",
+          "J3"
+        ],
+        [
+          "R4",
+          "R5",
+          "R6"
+        ]
+      ],
+      "x_mm": 47.5,
+      "y_mm": 67.4395
+    },
+    "UART": {
+      "members": [
+        "J4"
+      ],
+      "occupied_mm2": 39.5064,
+      "width_mm": 5.916667,
+      "height_mm": 17.353,
+      "area_mm2": 102.671922,
+      "member_rows": [
+        [
+          "J4"
+        ]
+      ],
+      "x_mm": 62.78,
+      "y_mm": 67.4395
+    }
+  },
+  "mechanical": {
+    "edge_margin_mm": 1.5,
+    "top_band_mm": 8.2,
+    "bottom_band_mm": 8.2,
+    "min_width_mm": 16.4,
+    "min_height_mm": 4.0,
+    "holes": [
+      {
+        "ref": "MH1",
+        "x_anchor": "left",
+        "y_anchor": "top",
+        "x_offset_mm": 4.0,
+        "y_offset_mm": 4.0,
+        "keepout_half_width_mm": 4.2
+      },
+      {
+        "ref": "MH2",
+        "x_anchor": "right",
+        "y_anchor": "top",
+        "x_offset_mm": 4.0,
+        "y_offset_mm": 4.0,
+        "keepout_half_width_mm": 4.2
+      },
+      {
+        "ref": "MH3",
+        "x_anchor": "left",
+        "y_anchor": "bottom",
+        "x_offset_mm": 4.0,
+        "y_offset_mm": 4.0,
+        "keepout_half_width_mm": 4.2
+      },
+      {
+        "ref": "MH4",
+        "x_anchor": "right",
+        "y_anchor": "bottom",
+        "x_offset_mm": 4.0,
+        "y_offset_mm": 4.0,
+        "keepout_half_width_mm": 4.2
+      }
+    ]
+  },
+  "board": {
+    "width_mm": 70.196667,
+    "height_mm": 108.828944,
+    "area_mm2": 7639.429142,
+    "group_rows": [
+      [
+        "ESP32 MCU",
+        "POWER"
+      ],
+      [
+        "CLOSE RELAY",
+        "OPEN RELAY",
+        "SENSORS",
+        "UART"
+      ]
+    ],
+    "occupied_mm2": 2573.6556
+  },
+  "project": "Garage-door-sensor"
+}

@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/erc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-13T12:33:22+0000",
+    "date": "2026-12-15T19:27:49+0900",
     "included_severities": [
         "error",
         "warning",
@@ -14,628 +14,439 @@
             "uuid_path": "/31b70e0f-ff2d-56c0-87c8-18b4ae903bb3",
             "violations": [
                 {
-                    "description": "The current configuration does not include the footprint library ''.",
+                    "description": "Input pin not driven by any Output pins",
                     "items": [
                         {
-                            "description": "Symbol #FLG2 [PWR_FLAG]",
+                            "description": "Symbol U2 Pin 4 [SENSOR_VP, Input, Line]",
                             "pos": {
-                                "x": 1.0795,
-                                "y": 0.6604
+                                "x": 1.6002,
+                                "y": 0.8128
                             },
-                            "uuid": "f2ef9c47-cd68-560e-8d31-5c5d22b0ccce"
+                            "uuid": "922d4ddf-3870-5476-bbf2-b4c639a15d8d"
                         }
                     ],
-                    "severity": "warning",
-                    "type": "footprint_link_issues"
+                    "severity": "error",
+                    "type": "pin_not_driven"
                 },
                 {
-                    "description": "Symbol 'PWR_FLAG' doesn't match copy in library 'power'",
+                    "description": "Input pin not driven by any Output pins",
                     "items": [
                         {
-                            "description": "Symbol #FLG2 [PWR_FLAG]",
+                            "description": "Symbol U2 Pin 5 [SENSOR_VN, Input, Line]",
                             "pos": {
-                                "x": 1.0795,
-                                "y": 0.6604
+                                "x": 1.6002,
+                                "y": 0.8382
                             },
-                            "uuid": "f2ef9c47-cd68-560e-8d31-5c5d22b0ccce"
+                            "uuid": "63c2afff-fad2-5a02-ba23-91ab31823ef4"
                         }
                     ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "severity": "error",
+                    "type": "pin_not_driven"
                 },
                 {
-                    "description": "Both BOOT and GND are attached to the same items; BOOT will be used in the netlist",
+                    "description": "Input pin not driven by any Output pins",
                     "items": [
                         {
-                            "description": "Global Label 'BOOT'",
-                            "pos": {
-                                "x": 2.6797,
-                                "y": 0.762
-                            },
-                            "uuid": "50b24da7-197d-55d7-899c-e81d3376073f"
-                        },
-                        {
-                            "description": "Symbol #PWR001 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 1.0795,
-                                "y": 0.6604
-                            },
-                            "uuid": "ad74d1d1-573b-517c-a9b2-7f5a9637b86f"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "multiple_net_names"
-                },
-                {
-                    "description": "Symbol 'C' doesn't match copy in library 'Device'",
-                    "items": [
-                        {
-                            "description": "Symbol C6 [C]",
-                            "pos": {
-                                "x": 1.7145,
-                                "y": 0.762
-                            },
-                            "uuid": "a6fd326a-61cc-55ba-9b64-3e8df39c0c42"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Symbol 'SW_Push' doesn't match copy in library 'Switch'",
-                    "items": [
-                        {
-                            "description": "Symbol SW1 [SW_Push]",
-                            "pos": {
-                                "x": 1.8034,
-                                "y": 0.762
-                            },
-                            "uuid": "ccd6b1b1-065e-52d8-bb15-76892f2b4e17"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Symbol '1N4148W' doesn't match copy in library 'Diode'",
-                    "items": [
-                        {
-                            "description": "Symbol D3 [1N4148W]",
-                            "pos": {
-                                "x": 1.0922,
-                                "y": 1.6383
-                            },
-                            "uuid": "a31abf81-24ee-5c50-91fe-d4cecac4e7dd"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Symbol 'Relay_SPDT' doesn't match copy in library 'Relay'",
-                    "items": [
-                        {
-                            "description": "Symbol K2 [Relay_SPDT]",
-                            "pos": {
-                                "x": 1.143,
-                                "y": 1.7526
-                            },
-                            "uuid": "13326755-c3ad-5a0a-a60f-e1c5648997f3"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Symbol 'SW_Push' doesn't match copy in library 'Switch'",
-                    "items": [
-                        {
-                            "description": "Symbol SW2 [SW_Push]",
-                            "pos": {
-                                "x": 2.0066,
-                                "y": 0.762
-                            },
-                            "uuid": "7c5f82e1-e6ee-534e-8457-a60c4c3a8cf6"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Symbol 'Conn_01x02_Pin' doesn't match copy in library 'Connector'",
-                    "items": [
-                        {
-                            "description": "Symbol J6 [Conn_01x02_Pin]",
-                            "pos": {
-                                "x": 1.143,
-                                "y": 1.8288
-                            },
-                            "uuid": "0e3756c0-0751-5147-8013-57cbcb656651"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Symbol 'ESP32-WROOM-32' doesn't match copy in library 'RF_Module'",
-                    "items": [
-                        {
-                            "description": "Symbol U2 [ESP32-WROOM-32]",
+                            "description": "Symbol U2 Pin 6 [IO34, Input, Line]",
                             "pos": {
                                 "x": 1.905,
+                                "y": 1.3208
+                            },
+                            "uuid": "0cae0c25-8078-5ad8-ba81-76c87dabfa8f"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_driven"
+                },
+                {
+                    "description": "Input pin not driven by any Output pins",
+                    "items": [
+                        {
+                            "description": "Symbol U2 Pin 7 [IO35, Input, Line]",
+                            "pos": {
+                                "x": 1.905,
+                                "y": 1.3462
+                            },
+                            "uuid": "b4a6d73e-7e7a-5496-9063-a07933a247ea"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_driven"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'NC_SENSOR_VP'",
+                            "pos": {
+                                "x": 1.524,
+                                "y": 0.8128
+                            },
+                            "uuid": "cab25efa-c7fe-5743-9b70-f82d41677777"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'NC_SENSOR_VN'",
+                            "pos": {
+                                "x": 1.524,
+                                "y": 0.8382
+                            },
+                            "uuid": "0deb0daf-f5ae-5816-a235-304e4baca5c2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "global_label_dangling"
+                },
+                {
+                    "description": "Global label not connected anywhere else in the schematic",
+                    "items": [
+                        {
+                            "description": "Global Label 'NC_SDO_SD0'",
+                            "pos": {
+                                "x": 1.524,
                                 "y": 1.0668
                             },
-                            "uuid": "7a03e947-39e7-5554-99eb-b5f6bb184fae"
+                            "uuid": "9d421964-142f-5c83-af04-04b7b66b0d91"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol U2 Pin 25 [IO0, Bidirectional, Line]",
+                            "description": "Global Label 'NC_SDI_SD1'",
                             "pos": {
-                                "x": 2.0574,
-                                "y": 0.762
-                            },
-                            "uuid": "ed8e8fd6-1034-5d34-9a73-2d5e1d746083"
-                        },
-                        {
-                            "description": "Symbol #FLG2 Pin 1 [Power output, Line]",
-                            "pos": {
-                                "x": 1.0795,
-                                "y": 0.6604
-                            },
-                            "uuid": "4ece45cd-9029-5b16-ab55-6a058b45c7d0"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Bidirectional and Power output are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U2 Pin 26 [IO4, Bidirectional, Line]",
-                            "pos": {
-                                "x": 2.0574,
-                                "y": 0.8636
-                            },
-                            "uuid": "d26a6837-4586-54c3-a219-d01bc42cead4"
-                        },
-                        {
-                            "description": "Symbol #FLG2 Pin 1 [Power output, Line]",
-                            "pos": {
-                                "x": 1.0795,
-                                "y": 0.6604
-                            },
-                            "uuid": "4ece45cd-9029-5b16-ab55-6a058b45c7d0"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Symbol 'Conn_01x02_Pin' doesn't match copy in library 'Connector'",
-                    "items": [
-                        {
-                            "description": "Symbol J1 [Conn_01x02_Pin]",
-                            "pos": {
-                                "x": 1.1557,
-                                "y": 1.9685
-                            },
-                            "uuid": "d7608689-a7d2-514c-aa16-0f8bde5cf213"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Symbol 'Conn_01x04_Pin' doesn't match copy in library 'Connector'",
-                    "items": [
-                        {
-                            "description": "Symbol J2 [Conn_01x04_Pin]",
-                            "pos": {
-                                "x": 1.1049,
-                                "y": 2.0447
-                            },
-                            "uuid": "5e0b731b-c654-5cf6-8847-00f2f042255c"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
-                    "items": [
-                        {
-                            "description": "Symbol R6 [R]",
-                            "pos": {
-                                "x": 2.0955,
-                                "y": 1.0414
-                            },
-                            "uuid": "380e2b43-9216-5117-9f41-94795d9c3e8a"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Symbol 'C' doesn't match copy in library 'Device'",
-                    "items": [
-                        {
-                            "description": "Symbol C1 [C]",
-                            "pos": {
-                                "x": 1.1938,
-                                "y": 2.0193
-                            },
-                            "uuid": "b514d237-c153-5f6d-afe2-53badf97a864"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
-                    "items": [
-                        {
-                            "description": "Symbol R8 [R]",
-                            "pos": {
-                                "x": 2.0955,
-                                "y": 1.0668
-                            },
-                            "uuid": "d4602b99-fd19-5b52-9a62-e3fbb9d2ed0c"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
-                    "items": [
-                        {
-                            "description": "Symbol R9 [R]",
-                            "pos": {
-                                "x": 2.0955,
+                                "x": 1.524,
                                 "y": 1.0922
                             },
-                            "uuid": "abe8364b-5ed9-593a-a990-c9655e96dd67"
+                            "uuid": "0453c9ac-d97e-5f54-a5d3-8c04a1067430"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol R7 [R]",
+                            "description": "Global Label 'NC_SHD_SD2'",
                             "pos": {
-                                "x": 2.0955,
+                                "x": 1.524,
                                 "y": 1.1176
                             },
-                            "uuid": "45fbc468-780f-56f4-b6ba-53310b6a0e74"
+                            "uuid": "c4397400-c67c-55c2-9327-b7c6376ad7b4"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol R5 [R]",
+                            "description": "Global Label 'NC_SWP_SD3'",
                             "pos": {
-                                "x": 1.1938,
-                                "y": 2.0701
+                                "x": 1.524,
+                                "y": 1.143
                             },
-                            "uuid": "29f79588-e279-5ce8-b215-982a9074cc1e"
+                            "uuid": "73db9277-34a0-5e0b-885e-90895d0b69d9"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "The current configuration does not include the footprint library ''.",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol #FLG1 [PWR_FLAG]",
+                            "description": "Global Label 'NC_SCK_CLK'",
                             "pos": {
-                                "x": 1.3716,
-                                "y": 2.0066
+                                "x": 1.524,
+                                "y": 1.1684
                             },
-                            "uuid": "01a9a55c-85ef-5e7b-8465-4a4140c13f07"
+                            "uuid": "52c7897e-a1b0-526c-9b39-5b33ef2a29aa"
                         }
                     ],
                     "severity": "warning",
-                    "type": "footprint_link_issues"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'PWR_FLAG' doesn't match copy in library 'power'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol #FLG1 [PWR_FLAG]",
+                            "description": "Global Label 'NC_SCS_CMD'",
                             "pos": {
-                                "x": 1.3716,
-                                "y": 2.0066
+                                "x": 1.524,
+                                "y": 1.1938
                             },
-                            "uuid": "01a9a55c-85ef-5e7b-8465-4a4140c13f07"
+                            "uuid": "165e8cc0-90f0-5a55-8f4c-314743da9641"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'LED' doesn't match copy in library 'Device'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol D2 [LED]",
+                            "description": "Global Label 'NC_IO2'",
                             "pos": {
-                                "x": 2.1717,
-                                "y": 1.1176
+                                "x": 1.9812,
+                                "y": 0.8128
                             },
-                            "uuid": "06934a86-3c08-5320-b71c-96bf0d33127c"
+                            "uuid": "e567004c-d3af-5bf9-a886-93250eb81db9"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'Conn_01x03_Pin' doesn't match copy in library 'Connector'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol J3 [Conn_01x03_Pin]",
+                            "description": "Global Label 'NC_IO5'",
                             "pos": {
-                                "x": 2.4892,
-                                "y": 0.7112
+                                "x": 1.9812,
+                                "y": 0.889
                             },
-                            "uuid": "feeefe1a-2e42-5bb8-adfa-cd7486f50a6d"
+                            "uuid": "6bfce236-b41b-5888-bd48-5fae38ba2366"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'C' doesn't match copy in library 'Device'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol C4 [C]",
+                            "description": "Global Label 'NC_IO12'",
                             "pos": {
-                                "x": 2.6797,
-                                "y": 0.6477
+                                "x": 1.9812,
+                                "y": 0.9144
                             },
-                            "uuid": "6f9a1813-19d4-5d20-adea-8868e7232e30"
+                            "uuid": "99d553bc-1935-5d62-8437-82bff1ca2fbc"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol R2 [R]",
+                            "description": "Global Label 'NC_IO13'",
                             "pos": {
-                                "x": 2.6797,
-                                "y": 0.6477
+                                "x": 1.9812,
+                                "y": 0.9398
                             },
-                            "uuid": "91c587b0-c855-58aa-84a9-2ba4ce88549e"
+                            "uuid": "c9b71194-4720-517a-a89e-40702cb08f61"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol R4 [R]",
+                            "description": "Global Label 'NC_IO14'",
                             "pos": {
-                                "x": 2.6797,
-                                "y": 0.6477
+                                "x": 1.9812,
+                                "y": 0.9652
                             },
-                            "uuid": "a3a00a8b-c8d1-582e-9de2-300987de8d24"
+                            "uuid": "b1420e90-f4a9-5dc9-8b32-524bc1afc97d"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'C' doesn't match copy in library 'Device'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol C5 [C]",
+                            "description": "Global Label 'NC_IO15'",
                             "pos": {
-                                "x": 2.6797,
-                                "y": 0.7239
+                                "x": 1.9812,
+                                "y": 0.9906
                             },
-                            "uuid": "1d55401a-d19b-530c-b57c-5c75b8c48e01"
+                            "uuid": "93428813-500a-51cf-9751-9b71d00a47ec"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'C' doesn't match copy in library 'Device'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol C3 [C]",
+                            "description": "Global Label 'NC_IO22'",
                             "pos": {
-                                "x": 2.6797,
-                                "y": 0.7239
+                                "x": 1.9812,
+                                "y": 1.143
                             },
-                            "uuid": "299afff0-b6cf-50c0-a677-db76bcc001ee"
+                            "uuid": "53a1c74f-b2f5-5bb0-a152-1aa3cb298fb0"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol R3 [R]",
+                            "description": "Global Label 'NC_IO23'",
                             "pos": {
-                                "x": 2.6797,
-                                "y": 0.7239
+                                "x": 1.9812,
+                                "y": 1.1684
                             },
-                            "uuid": "9000ab58-0faa-55db-ba96-c3a9c048b920"
+                            "uuid": "2499cc86-4a7b-5c7e-82a5-006a634c50f8"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'MMBT2222A' doesn't match copy in library 'Transistor_BJT'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol Q1 [MMBT2222A]",
+                            "description": "Global Label 'NC_IO25'",
                             "pos": {
-                                "x": 2.2352,
-                                "y": 1.6637
+                                "x": 1.9812,
+                                "y": 1.1938
                             },
-                            "uuid": "9699dfdd-a6d3-59e3-8793-7f24db869fba"
+                            "uuid": "59e4ee74-ccd7-5df7-b878-8159510df155"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'Conn_01x04_Pin' doesn't match copy in library 'Connector'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol J4 [Conn_01x04_Pin]",
+                            "description": "Global Label 'NC_IO26'",
                             "pos": {
-                                "x": 2.7178,
-                                "y": 0.7112
+                                "x": 1.9812,
+                                "y": 1.2192
                             },
-                            "uuid": "c449faf0-e5d1-5f09-ba34-b969c94251c8"
+                            "uuid": "94f94bb9-cc77-514e-9aa3-6f75d67410a6"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'C' doesn't match copy in library 'Device'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol C2 [C]",
+                            "description": "Global Label 'NC_IO27'",
                             "pos": {
-                                "x": 2.4892,
-                                "y": 1.6383
+                                "x": 1.9812,
+                                "y": 1.2446
                             },
-                            "uuid": "507fddd0-e494-5270-a7e4-2511aa140519"
+                            "uuid": "31a65cbe-b4f9-53b0-8b13-1897d050efbf"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol '1N4148W' doesn't match copy in library 'Diode'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol D4 [1N4148W]",
+                            "description": "Global Label 'NC_IO32'",
                             "pos": {
-                                "x": 2.9083,
-                                "y": 0.6858
+                                "x": 1.9812,
+                                "y": 1.27
                             },
-                            "uuid": "c682bab4-dac7-5b3c-8973-4e75b77a32cd"
+                            "uuid": "e7f4192f-35e0-529f-a3d9-9f65effb8d36"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol R1 [R]",
+                            "description": "Global Label 'NC_IO33'",
                             "pos": {
-                                "x": 2.4892,
-                                "y": 1.7145
+                                "x": 1.9812,
+                                "y": 1.2954
                             },
-                            "uuid": "91628e47-8f83-5ba1-abed-4cb134d83eea"
+                            "uuid": "94a1a4dc-304e-5fff-ab37-bc7e93377241"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'LED' doesn't match copy in library 'Device'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol D1 [LED]",
+                            "description": "Global Label 'NC_IO34'",
                             "pos": {
-                                "x": 2.4892,
-                                "y": 1.7907
+                                "x": 1.9812,
+                                "y": 1.3208
                             },
-                            "uuid": "730dc923-5f42-5190-a58b-2dbed3a5d5b0"
+                            "uuid": "188df736-3b11-554c-a7f9-0ce703c46750"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'Relay_SPDT' doesn't match copy in library 'Relay'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol K1 [Relay_SPDT]",
+                            "description": "Global Label 'NC_IO35'",
                             "pos": {
-                                "x": 2.54,
-                                "y": 1.7526
+                                "x": 1.9812,
+                                "y": 1.3462
                             },
-                            "uuid": "d0559bf8-db6d-5882-ad90-3869b64cfb1b"
+                            "uuid": "7ee4896c-0dc4-5e4b-85d2-d45395ce29bd"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'AMS1117-3.3' doesn't match copy in library 'Regulator_Linear'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol U1 [AMS1117-3.3]",
+                            "description": "Global Label 'NC_OPEN_12'",
                             "pos": {
-                                "x": 3.0226,
-                                "y": 0.6858
+                                "x": 3.2766,
+                                "y": 0.5334
                             },
-                            "uuid": "f8fce87b-acde-5341-b554-4e93a034d648"
+                            "uuid": "b1439647-e86d-5a0a-b674-52c0c31f0a04"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 },
                 {
-                    "description": "Symbol 'Conn_01x02_Pin' doesn't match copy in library 'Connector'",
+                    "description": "Global label not connected anywhere else in the schematic",
                     "items": [
                         {
-                            "description": "Symbol J5 [Conn_01x02_Pin]",
+                            "description": "Global Label 'NC_CLOSE_12'",
                             "pos": {
-                                "x": 2.54,
-                                "y": 1.8288
+                                "x": 3.2766,
+                                "y": 1.5494
                             },
-                            "uuid": "f5689b7a-fac2-5a8c-aa11-b3b9d837b29f"
+                            "uuid": "f42b24d5-1ba2-5b13-8c30-e466dbf8d5e0"
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Symbol 'MMBT2222A' doesn't match copy in library 'Transistor_BJT'",
-                    "items": [
-                        {
-                            "description": "Symbol Q2 [MMBT2222A]",
-                            "pos": {
-                                "x": 3.048,
-                                "y": 1.6637
-                            },
-                            "uuid": "7852643a-7934-5503-82c8-62f05e9bd38e"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
+                    "type": "global_label_dangling"
                 }
             ]
         }

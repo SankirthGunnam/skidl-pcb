@@ -1,0 +1,215 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-15T19:03:32+0900",
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "9.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/e53cd89a-da60-59f0-bea3-9cc697c273a7",
+            "violations": [
+                {
+                    "description": "The current configuration does not include the footprint library ''.",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG2 [PWR_FLAG]",
+                            "pos": {
+                                "x": 1.2446,
+                                "y": 0.5461
+                            },
+                            "uuid": "f2ef9c47-cd68-560e-8d31-5c5d22b0ccce"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol 'PWR_FLAG' doesn't match copy in library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG2 [PWR_FLAG]",
+                            "pos": {
+                                "x": 1.2446,
+                                "y": 0.5461
+                            },
+                            "uuid": "f2ef9c47-cd68-560e-8d31-5c5d22b0ccce"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library ''.",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG1 [PWR_FLAG]",
+                            "pos": {
+                                "x": 1.3589,
+                                "y": 0.5588
+                            },
+                            "uuid": "01a9a55c-85ef-5e7b-8465-4a4140c13f07"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol 'PWR_FLAG' doesn't match copy in library 'power'",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG1 [PWR_FLAG]",
+                            "pos": {
+                                "x": 1.3589,
+                                "y": 0.5588
+                            },
+                            "uuid": "01a9a55c-85ef-5e7b-8465-4a4140c13f07"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'LED' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol D1 [LED]",
+                            "pos": {
+                                "x": 1.2446,
+                                "y": 0.9779
+                            },
+                            "uuid": "730dc923-5f42-5190-a58b-2dbed3a5d5b0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'C' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C1 [C]",
+                            "pos": {
+                                "x": 1.5113,
+                                "y": 0.5969
+                            },
+                            "uuid": "b514d237-c153-5f6d-afe2-53badf97a864"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R2 [R]",
+                            "pos": {
+                                "x": 1.3208,
+                                "y": 0.9525
+                            },
+                            "uuid": "91c587b0-c855-58aa-84a9-2ba4ce88549e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R1 [R]",
+                            "pos": {
+                                "x": 1.3843,
+                                "y": 0.8636
+                            },
+                            "uuid": "91628e47-8f83-5ba1-abed-4cb134d83eea"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'Conn_01x02_Pin' doesn't match copy in library 'Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol J1 [Conn_01x02_Pin]",
+                            "pos": {
+                                "x": 1.6637,
+                                "y": 0.5715
+                            },
+                            "uuid": "d7608689-a7d2-514c-aa16-0f8bde5cf213"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'C' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C3 [C]",
+                            "pos": {
+                                "x": 1.3208,
+                                "y": 1.1684
+                            },
+                            "uuid": "299afff0-b6cf-50c0-a677-db76bcc001ee"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'C' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol C2 [C]",
+                            "pos": {
+                                "x": 1.6129,
+                                "y": 0.7493
+                            },
+                            "uuid": "507fddd0-e494-5270-a7e4-2511aa140519"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'NE555P' doesn't match copy in library 'Timer'",
+                    "items": [
+                        {
+                            "description": "Symbol U1 [NE555P]",
+                            "pos": {
+                                "x": 1.5621,
+                                "y": 0.9398
+                            },
+                            "uuid": "f8fce87b-acde-5341-b554-4e93a034d648"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol R3 [R]",
+                            "pos": {
+                                "x": 1.7272,
+                                "y": 0.9398
+                            },
+                            "uuid": "9000ab58-0faa-55db-ba96-c3a9c048b920"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                }
+            ]
+        }
+    ],
+    "source": "555-timer.kicad_sch"
+}

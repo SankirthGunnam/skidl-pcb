@@ -365,6 +365,8 @@ def apply_functional_groups(board, groups, parts, grid=None, frames=True):
         board.Add(borders)
         for start, end in _grid_table_lines(grid, groups):
             line = _mark_line(board, start, end, pcbnew.F_SilkS)
+            # Slightly heavier than the 0.15 mm floor so section rules read clearly.
+            line.SetWidth(pcbnew.FromMM(0.2))
             borders.AddItem(line)
 
     missing = set(parts or ()) - assigned

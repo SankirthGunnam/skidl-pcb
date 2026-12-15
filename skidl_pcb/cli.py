@@ -85,14 +85,19 @@ def start_detached() -> int:
 
 def cmd_run(foreground: bool) -> int:
     pid = running_pid()
-    if server_up():
-        label = f" (pid {pid})" if pid else ""
+    if server_up() and pid:
+        label = f" (pid {pid})"
         print(f"SKiDL PCB is already running at {URL}{label}")
         return 0
-    if foreground:
-        if pid:
-            print(f"Stopping stale watchdog pid {pid}")
+    # Avoid two watchdogs racing exports (stale PNG vs SVG).
+    if pid:
+        print(f"Stopping stale watchdog pid {pid}")
+        try:
             os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
+        time.sleep(0.5)
+    if foreground:
         from skidl_pcb.watch import main
 
         main()

@@ -178,13 +178,17 @@ class Schematic:
                 comment[2] = ""
 
     def panel(self, title, bounds, *, left_ports=(), right_ports=()):
-        """Record a named block. Shared edges are drawn once, after every block is known."""
-        self.panels.append((bounds, tuple(left_ports), tuple(right_ports)))
+        """Record a named block. Shared edges are drawn once, after every block is known.
+
+        left_ports / right_ports are gap ranges along that vertical edge in grid
+        steps (y0, y1), not wire XY coordinates.
+        """
+        self.panels.append((title, bounds, tuple(left_ports), tuple(right_ports)))
         left, top, _right, _bottom = bounds
         self.text(title, (left + 3, top + 3.5), 1.95, bold=True)
 
-    def _draw_panels(self):
-        """Quiet blue rules, one line at each block boundary, with a break where a wire passes."""
+    def _panel_strokes(self):
+        """Merge shared panel edges and return drawable vertical/horizontal spans."""
         vertical = {}
         horizontal = {}
 
@@ -193,7 +197,7 @@ class Schematic:
             span["ranges"].append((min(start, end), max(start, end)))
             span["gaps"].extend(gaps)
 
-        for (left, top, right, bottom), left_ports, right_ports in self.panels:
+        for _title, (left, top, right, bottom), left_ports, right_ports in self.panels:
             cover(vertical, left, top, bottom, left_ports)
             cover(vertical, right, top, bottom, right_ports)
             cover(horizontal, top, left, right)
@@ -214,22 +218,71 @@ class Schematic:
                     drawn.append((start, end))
             return drawn
 
-        def line(a, z):
-            self._add("polyline", ["pts", ["xy", *mm(a)], ["xy", *mm(z)]],
-                      ["stroke", ["width", 0.22], ["type", "default"],
-                       ["color", 108, 132, 150, 1]], ["fill", ["type", "none"]])
-
+        vertical_edges = []
+        horizontal_edges = []
         for x, span in vertical.items():
             for start, end in strokes(span["ranges"], span["gaps"]):
-                line((x, start), (x, end))
+                vertical_edges.append((x, start, end))
         for y, span in horizontal.items():
             for start, end in strokes(span["ranges"], span["gaps"]):
-                line((start, y), (end, y))
+                horizontal_edges.append((y, start, end))
+        return vertical_edges, horizontal_edges
+
+    def _draw_panels(self):
+        """Quiet blue rules, one line at each block boundary, with a break where a wire passes."""
+        vertical_edges, horizontal_edges = self._panel_strokes()
+
+        def line(a, z):
+            self._add("polyline", ["pts", ["xy", *mm(a)], ["xy", *mm(z)]],
+                      ["stroke", ["width", 0.3], ["type", "default"],
+                       ["color", 70, 96, 118, 1]], ["fill", ["type", "none"]])
+
+        for x, start, end in vertical_edges:
+            line((x, start), (x, end))
+        for y, start, end in horizontal_edges:
+            line((start, y), (end, y))
+
+    def _project_dir(self) -> Path:
+        """boards/<name>, even when the sheet is drawn inside a temp kicad folder."""
+        here = self.path.resolve().parent
+        for candidate in (here, *here.parents):
+            if (candidate / "board.py").is_file():
+                return candidate
+        if here.name == "kicad":
+            return here.parent
+        if here.parent.name == "kicad":
+            return here.parent.parent
+        return here.parent
+
+    def _write_panels_manifest(self) -> None:
+        """boards/<name>/panels.json — expected section lines for panel_rules."""
+        import json
+
+        if not self.panels:
+            return
+        board_dir = self._project_dir()
+        vertical_edges, horizontal_edges = self._panel_strokes()
+        payload = {
+            "panels": [
+                {"title": title, "bounds": list(bounds)}
+                for title, bounds, _left, _right in self.panels
+            ],
+            "vertical": [
+                {"x": mm([x, 0])[0], "y0": mm([0, y0])[1], "y1": mm([0, y1])[1]}
+                for x, y0, y1 in vertical_edges
+            ],
+            "horizontal": [
+                {"y": mm([0, y])[1], "x0": mm([x0, 0])[0], "x1": mm([x1, 0])[0]}
+                for y, x0, x1 in horizontal_edges
+            ],
+        }
+        (board_dir / "panels.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
     def write_and_check(self):
         if self.placed != self.symbols.keys():
             raise ValueError(f"Unplaced schematic symbols: {self.symbols.keys() - self.placed}")
         self._draw_panels()
+        self._write_panels_manifest()
         # The writer quotes electrical names, but expects the instance pin ID
         # to arrive pre-quoted. Parsing the seed drawing removes those quotes.
         self.sheet.add_quotes(lambda s: s[0] == "text" or

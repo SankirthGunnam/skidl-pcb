@@ -20,6 +20,9 @@ Create the project and generate KiCad files. Placement and routing are a later s
 Draw the schematic so another engineer can follow the circuit without tracing a tangle of wires. ERC checks connectivity. The sheet still has to show intent.
 
 1. Plan the reading order before placing symbols. Use the same functional names as the PCB groups, and leave space between blocks. A regulator stays with its input and output capacitors. A bypass capacitor sits beside the IC pin it serves. A button, LED, or connector stays with its support parts. Give each block a short heading. Neighbouring blocks may share one boundary line.
+   - `s.panel(..., left_ports=..., right_ports=...)` takes **gap ranges along that edge** (for a vertical edge, `(y0, y1)` breaks), not wire coordinates. Passing a wire XY as a “port” can wipe most of the shared rule.
+   - When blocks talk only by named stubs or labels, omit ports so the full shared edges stay drawn.
+   - After generation, open the schematic SVG and confirm every shared panel edge is present (outer frame plus internal POWER/SENSORS/MCU/… separators). Missing vertical rules usually means bad ports.
 2. Keep one A4 sheet when the circuit fits and remains readable at a normal zoom. Split by function only when one sheet would force cramped symbols or constant panning. Do not open a separate page for a lone connector.
 3. Run signals from left to right. Put inputs and sources on the left, processing in the middle, and loads or outputs on the right. Draw the positive supply above the circuit it feeds, and the return below it. A boost or other exception still reads from input on the left to output on the right.
 4. Use the KiCad library symbol for each part, and use that same symbol style for every part of that kind. Keep the symbol in its usual orientation when a flipped symbol would hide the part's function. Resistors, capacitors, and LEDs may rotate when that makes the local path clearer.

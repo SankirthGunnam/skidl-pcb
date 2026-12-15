@@ -244,8 +244,30 @@ def _run_drc(pcb: Path, report: Path) -> dict:
             "error": completed.stderr.strip() or completed.stdout.strip() or "DRC did not write a report",
         }
     data = json.loads(report.read_text())
-    violations = data.get("violations") or []
+    violations = list(data.get("violations") or [])
     unconnected = data.get("unconnected_items") or []
+    try:
+        from skidl_pcb.track_rules import check_board
+
+        for item in check_board(pcb):
+            violations.append({
+                "type": "track_heading",
+                "severity": "error",
+                "description": item["description"],
+                "items": [{
+                    "description": item["description"],
+                    "pos": {"x": item["start"][0], "y": item["start"][1]},
+                }],
+            })
+        data["violations"] = violations
+        report.write_text(json.dumps(data, indent=2) + "\n")
+    except Exception as exc:  # noqa: BLE001 — keep watchdog alive if pcbnew fails
+        return {
+            "ok": False,
+            "violations": len(violations),
+            "unconnected": len(unconnected),
+            "error": f"track heading check failed: {exc}",
+        }
     return {
         "ok": not violations and not unconnected,
         "violations": len(violations),
@@ -278,6 +300,28 @@ def _run_erc(schematic: Path, report: Path) -> dict:
                 errors += 1
             else:
                 warnings += 1
+    try:
+        from skidl_pcb.panel_rules import check_schematic
+
+        panel_findings = check_schematic(schematic)
+        if panel_findings:
+            sheets = data.setdefault("sheets", [{"path": "/", "violations": []}])
+            if not sheets:
+                sheets.append({"path": "/", "violations": []})
+            for item in panel_findings:
+                sheets[0].setdefault("violations", []).append({
+                    "type": "panel_edge",
+                    "severity": "error",
+                    "description": item["description"],
+                })
+                errors += 1
+            report.write_text(json.dumps(data, indent=2) + "\n")
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "errors": errors,
+            "warnings": warnings,
+            "error": f"panel check failed: {exc}",
+        }
     return {"errors": errors, "warnings": warnings, "error": None}
 
 
@@ -297,8 +341,17 @@ def _views_empty(views: dict | None) -> bool:
     return not any(views.get(key) for key in ("schematic", "pcb_2d", "pcb_3d"))
 
 
-def saved_views(name: str) -> dict:
-    folder = PREVIEW_DIR / name
+def _preferred_view(board: str, folder: Path, stem: str, title: str) -> dict | None:
+    """Prefer SVG; fall back to raster only when no SVG exists."""
+    for ext in (".svg", ".png", ".jpg", ".jpeg"):
+        item = _view(board, folder / f"{stem}{ext}", title)
+        if item:
+            return item
+    return None
+
+
+def folder_views(name: str, folder: Path) -> dict:
+    """Collect views from a folder, preferring SVG over raster for each stem."""
     schematic = []
     if folder.is_dir():
         sheets = sorted(
@@ -310,28 +363,33 @@ def saved_views(name: str) -> dict:
             item = _view(name, svg, title)
             if item:
                 schematic.append(item)
-    plots = (
-        ("pcb-front.svg", "PCB front"),
-        ("pcb-back.svg", "PCB back"),
-        ("pcb-copper.svg", "PCB copper"),
-        ("floorplan.svg", "Floorplan"),
-    )
     pcb_2d = []
-    for filename, title in plots:
-        item = _view(name, folder / filename, title)
+    for stem, title in (
+        ("pcb-front", "PCB front"),
+        ("pcb-back", "PCB back"),
+        ("pcb-copper", "PCB copper"),
+        ("floorplan", "Floorplan"),
+    ):
+        item = _preferred_view(name, folder, stem, title)
         if item:
             pcb_2d.append(item)
-    renders = (
-        ("pcb-3d-top.png", "3D top"),
-        ("pcb-3d-bottom.png", "3D bottom"),
-        ("pcb-3d-iso.png", "3D angled"),
-    )
     pcb_3d = []
-    for filename, title in renders:
-        item = _view(name, folder / filename, title)
+    for stem, title in (
+        ("pcb-3d-top", "3D top"),
+        ("pcb-3d-bottom", "3D bottom"),
+        ("pcb-3d-iso", "3D angled"),
+    ):
+        item = _preferred_view(name, folder, stem, title)
         if item:
             pcb_3d.append(item)
     return {"schematic": schematic, "pcb_2d": pcb_2d, "pcb_3d": pcb_3d}
+
+
+def saved_views(name: str) -> dict:
+    live = WATCH_DIR / name
+    if live.is_dir() and not _views_empty(folder_views(name, live)):
+        return folder_views(name, live)
+    return folder_views(name, PREVIEW_DIR / name)
 
 
 def _saved_checks(name: str) -> dict:
@@ -388,28 +446,32 @@ def _export_views(board_dir: Path, out_dir: Path) -> dict:
             if item:
                 schematic_views.append(item)
 
+    def export_pcb_svg(filename: str, layers: str, *, mirror: bool = False) -> Path | None:
+        target = out_dir / filename
+        command = [
+            "kicad-cli", "pcb", "export", "svg",
+            "--fit-page-to-board",
+            "--exclude-drawing-sheet",
+            "--mode-single",
+            "--layers", layers,
+            "--output", str(target),
+            str(pcb),
+        ]
+        if mirror:
+            command.insert(-1, "--mirror")
+        _run(command)
+        return target if target.is_file() else None
+
     pcb_2d = []
     if pcb.is_file():
         plots = (
-            ("pcb-front.svg", "PCB front", "F.Cu,F.SilkS,F.Fab,Edge.Cuts", False),
-            ("pcb-back.svg", "PCB back", "B.Cu,B.SilkS,B.Fab,Edge.Cuts", True),
+            ("pcb-front.svg", "PCB front", "F.Cu,F.SilkS,F.Mask,F.Fab,Edge.Cuts", False),
+            ("pcb-back.svg", "PCB back", "B.Cu,B.SilkS,B.Mask,B.Fab,Edge.Cuts", True),
             ("pcb-copper.svg", "PCB copper", "F.Cu,B.Cu,Edge.Cuts", False),
         )
         for filename, title, layers, mirror in plots:
-            target = out_dir / filename
-            command = [
-                "kicad-cli", "pcb", "export", "svg",
-                "--fit-page-to-board",
-                "--exclude-drawing-sheet",
-                "--mode-single",
-                "--layers", layers,
-                "--output", str(target),
-                str(pcb),
-            ]
-            if mirror:
-                command.insert(-1, "--mirror")
-            _run(command)
-            item = _view(name, target, title)
+            target = export_pcb_svg(filename, layers, mirror=mirror)
+            item = _view(name, target, title) if target else None
             if item:
                 pcb_2d.append(item)
 
@@ -436,34 +498,94 @@ def _export_views(board_dir: Path, out_dir: Path) -> dict:
                 if item:
                     pcb_2d.append(item)
 
+    # Views prefer SVG. KiCad's raytraced 3D render is PNG/JPEG only, so top/bottom
+    # use SVG plots and the angled view falls back to PNG.
     pcb_3d = []
     if pcb.is_file():
-        renders = (
-            ("pcb-3d-top.png", "3D top", "top", ""),
-            ("pcb-3d-bottom.png", "3D bottom", "bottom", ""),
-            ("pcb-3d-iso.png", "3D angled", "top", "-45,0,35"),
-        )
-        for filename, title, side, rotate in renders:
-            target = out_dir / filename
-            command = [
-                "kicad-cli", "pcb", "render",
-                "--side", side,
-                "--quality", "basic",
-                "--background", "opaque",
-                "--width", "1200",
-                "--height", "800",
-                "--output", str(target),
-                str(pcb),
-            ]
-            if rotate:
-                command[1:1] = []
-                command.extend(["--perspective", "--rotate", rotate])
-            _run(command)
-            item = _view(name, target, title)
+        for filename, title, layers, mirror in (
+            ("pcb-3d-top.svg", "3D top", "F.Cu,F.SilkS,F.Mask,F.Fab,Edge.Cuts", False),
+            ("pcb-3d-bottom.svg", "3D bottom", "B.Cu,B.SilkS,B.Mask,B.Fab,Edge.Cuts", True),
+        ):
+            target = export_pcb_svg(filename, layers, mirror=mirror)
+            item = _view(name, target, title) if target else None
             if item:
                 pcb_3d.append(item)
+            # Drop stale PNG siblings so preferred-view logic stays on SVG.
+            stale = out_dir / filename.replace(".svg", ".png")
+            if item and stale.is_file():
+                try:
+                    stale.unlink()
+                except OSError:
+                    pass
+
+        iso = out_dir / "pcb-3d-iso.png"
+        command = [
+            "kicad-cli", "pcb", "render",
+            "--side", "top",
+            "--quality", "basic",
+            "--background", "opaque",
+            "--width", "1200",
+            "--height", "800",
+            "--perspective",
+            "--rotate", "-45,0,35",
+            "--output", str(iso),
+            str(pcb),
+        ]
+        _run(command)
+        item = _view(name, iso, "3D angled")
+        if item:
+            pcb_3d.append(item)
 
     return {"schematic": schematic_views, "pcb_2d": pcb_2d, "pcb_3d": pcb_3d}
+
+
+def _sync_previews(name: str, out_dir: Path) -> None:
+    """Copy live exports into previews/ so IDE-opened SVGs match the board."""
+    if STATE_BASE != ROOT or not directory_writable(PREVIEW_DIR):
+        return
+    dest = PREVIEW_DIR / name
+    try:
+        dest.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return
+    for src in out_dir.glob("schematic-*.svg"):
+        try:
+            shutil.copyfile(src, dest / src.name)
+        except OSError:
+            continue
+    primary = dest / f"schematic-{name}.svg"
+    if primary.is_file():
+        try:
+            shutil.copyfile(primary, dest / f"{name}.svg")
+        except OSError:
+            pass
+    for filename in (
+        "pcb-front.svg",
+        "pcb-back.svg",
+        "pcb-copper.svg",
+        "floorplan.svg",
+        "pcb-3d-top.svg",
+        "pcb-3d-bottom.svg",
+        "pcb-3d-iso.png",
+        "drc.json",
+        "erc.json",
+    ):
+        src = out_dir / filename
+        if not src.is_file():
+            continue
+        try:
+            shutil.copyfile(src, dest / filename)
+        except OSError:
+            continue
+    # Prefer SVG in previews/: remove superseded PNG top/bottom renders.
+    for stem in ("pcb-3d-top", "pcb-3d-bottom"):
+        if (dest / f"{stem}.svg").is_file():
+            stale = dest / f"{stem}.png"
+            if stale.is_file():
+                try:
+                    stale.unlink()
+                except OSError:
+                    pass
 
 
 class WatchState:
@@ -509,13 +631,22 @@ def check_boards(force: bool = False) -> None:
             "pcb": str(pcb) if pcb.is_file() else None,
             "pcb_mtime": _mtime(pcb),
         })
-        if changed and pcb.is_file():
+        if changed and (pcb.is_file() or schematic.is_file()):
             out_dir.mkdir(parents=True, exist_ok=True)
-            drc = _run_drc(pcb, out_dir / "drc.json")
+            if pcb.is_file():
+                drc = _run_drc(pcb, out_dir / "drc.json")
+            else:
+                drc = {
+                    "ok": False,
+                    "violations": None,
+                    "unconnected": None,
+                    "error": "PCB missing",
+                }
             erc = _run_erc(schematic, out_dir / "erc.json") if schematic.is_file() else {
                 "errors": None, "warnings": None, "error": "schematic missing",
             }
             views = _export_views(board_dir, out_dir)
+            _sync_previews(name, out_dir)
             if _views_empty(views):
                 views = saved_views(name)
             current.update({
@@ -539,7 +670,7 @@ def check_boards(force: bool = False) -> None:
                 _append_event("first check · " + summary)
             else:
                 _append_event("board files changed · " + summary)
-        elif not pcb.is_file():
+        elif not pcb.is_file() and not schematic.is_file():
             checks = _saved_checks(name)
             views = saved_views(name)
             current.update({
@@ -549,7 +680,7 @@ def check_boards(force: bool = False) -> None:
             })
             if previous != fingerprint:
                 if _views_empty(views):
-                    _append_event(f"{name}: PCB is missing")
+                    _append_event(f"{name}: board files are missing")
                 else:
                     _append_event(f"{name}: showing saved board views")
         STATE.fingerprints[name] = fingerprint

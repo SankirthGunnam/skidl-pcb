@@ -142,178 +142,180 @@ def _route(board) -> None:
             pads = [_xy(pad) for pad in _pads(board, ref, number)]
             _poly(board, pads, _pad(board, ref, number).GetNet(), 0.4)
 
-    # 5 V follows the left edge, then the back layer feeds the relays.
-    spine_x = 9.4
+    # 5 V follows a left spine. Every branch is a track vertex.
+    spine_x = 9.2
+    taps = (
+        p("C1", "1")[1],
+        p("J1", "1")[1],
+        p("U1", "3")[1],
+        p("C2", "1")[1],
+        p("R1", "1")[1],
+        46.4,
+        p("J2", "1")[1],
+    )
+    _poly(board, [(spine_x, y) for y in taps], vin, 0.5)
     _poly(board, [p("J1", "1"), (spine_x, p("J1", "1")[1])], vin, 0.5)
-    _poly(board, [(spine_x, 12.4), (spine_x, 53.0), (p("J2", "1")[0], 53.0)], vin, 0.5)
+    _poly(board, [(spine_x, p("J2", "1")[1]), p("J2", "1")], vin, 0.5)
     _poly(board, [(spine_x, p("C1", "1")[1]), p("C1", "1")], vin, 0.4)
     _poly(board, [(spine_x, p("U1", "3")[1]), p("U1", "3")], vin, 0.45)
     _poly(board, [(spine_x, p("C2", "1")[1]), p("C2", "1")], vin, 0.4)
     _poly(board, [(spine_x, p("R1", "1")[1]), p("R1", "1")], vin, 0.35)
     _poly(board, [p("R1", "2"), (p("R1", "2")[0], 29.4), (p("D1", "2")[0], 29.4), p("D1", "2")], _net(board, "PWR_LED"), 0.25)
 
-    vin_drop = (spine_x, 46.6)
+    vin_drop = (spine_x, 46.4)
     _via(board, vin_drop, vin)
-    _poly(board, [vin_drop, (spine_x, 88.6), (101.6, 88.6), (101.6, 20.4)], vin, 0.5, bcu)
-    k1_via = (87.2, 20.4)
-    _poly(board, [(101.6, 20.4), k1_via], vin, 0.45, bcu)
-    _via(board, k1_via, vin)
-    _poly(board, [k1_via, p("K1", "A1")], vin, 0.4)
-    k2_via = (87.2, 60.4)
-    _poly(board, [(101.6, 60.4), k2_via], vin, 0.45, bcu)
-    _via(board, k2_via, vin)
-    _poly(board, [k2_via, p("K2", "A1")], vin, 0.4)
-    d3_via = (97.15, 45.4)
-    _poly(board, [p("D3", "1"), d3_via], vin, 0.35)
-    _via(board, d3_via, vin)
-    _poly(board, [d3_via, (101.6, 45.4)], vin, 0.35, bcu)
-    d4_via = (97.15, 85.2)
-    _poly(board, [p("D4", "1"), d4_via], vin, 0.35)
-    _via(board, d4_via, vin)
-    _poly(board, [d4_via, (101.6, 85.2)], vin, 0.35, bcu)
+    _poly(board, [vin_drop, (spine_x, 88.4), (111.2, 88.4), (111.2, 18.6)], vin, 0.45, bcu)
+    for via_xy, pad in (((90.4, 18.6), p("K1", "A1")), ((90.4, 58.6), p("K2", "A1"))):
+        _poly(board, [(111.2, via_xy[1]), via_xy], vin, 0.4, bcu)
+        _via(board, via_xy, vin)
+        _poly(board, [via_xy, (via_xy[0], pad[1]), pad], vin, 0.4)
+    for diode, via_y in (("D3", 45.4), ("D4", 85.6)):
+        via_xy = (96.2, via_y)
+        _poly(board, [p(diode, "1"), (96.2, p(diode, "1")[1]), via_xy], vin, 0.3)
+        _via(board, via_xy, vin)
+        _poly(board, [via_xy, (111.2, via_y)], vin, 0.3, bcu)
 
-    # 3.3 V leaves the regulator below the antenna keepout.
+    # 3.3 V stays below the antenna keepout and clear of the capacitor ground pads.
     rail_x = 22.6
-    _poly(board, [p("U1", "2"), (rail_x, p("U1", "2")[1])], v33, 0.4)
-    _poly(board, [(rail_x, 13.0), (rail_x, 28.6)], v33, 0.4)
-    _poly(board, [(rail_x, p("C3", "1")[1]), p("C3", "1")], v33, 0.35)
-    _poly(board, [(rail_x, p("C4", "1")[1]), p("C4", "1")], v33, 0.35)
-    _poly(board, [(rail_x, 28.6), (42.4, 28.6), (42.4, p("U2", "2")[1]), p("U2", "2")], v33, 0.4)
-    v33_via = (28.4, 28.6)
-    _via(board, v33_via, v33)
-    _poly(board, [v33_via, (10.4, 28.6), (10.4, 77.1)], v33, 0.4, bcu)
-    j3_via = (10.4, p("J3", "1")[1])
-    _via(board, j3_via, v33)
-    _poly(board, [j3_via, p("J3", "1")], v33, 0.35)
-    j4_via = (10.4, p("J4", "1")[1])
-    _via(board, j4_via, v33)
-    _poly(board, [j4_via, p("J4", "1")], v33, 0.35)
-    _poly(board, [p("J3", "1"), (12.2, 64.6), (p("R4", "1")[0], 64.6), p("R4", "1")], v33, 0.3)
-    r2_via = (33.6, p("R2", "1")[1])
-    _poly(board, [p("R2", "1"), r2_via], v33, 0.3)
-    _via(board, r2_via, v33)
-    _poly(board, [r2_via, (33.6, 28.6)], v33, 0.3, bcu)
-    r3_via = (57.6, p("R3", "1")[1])
-    _poly(board, [p("R3", "1"), r3_via], v33, 0.3)
-    _via(board, r3_via, v33)
-    _poly(board, [r3_via, (57.6, 49.8), (33.6, 49.8)], v33, 0.3, bcu)
-    c5_via = (76.6, p("C5", "1")[1])
+    rail_y = 28.6
+    _poly(board, [
+        p("U1", "2"), (rail_x, p("U1", "2")[1]), (rail_x, p("C3", "1")[1]),
+        (rail_x, p("C4", "1")[1]), (rail_x, 24.4), (27.6, 24.4), (27.6, rail_y),
+    ], v33, 0.35)
+    _poly(board, [(rail_x, p("C3", "1")[1]), p("C3", "1")], v33, 0.3)
+    _poly(board, [(rail_x, p("C4", "1")[1]), p("C4", "1")], v33, 0.3)
+    _poly(board, [(27.6, rail_y), (43.4, rail_y), (43.4, p("U2", "2")[1]), p("U2", "2")], v33, 0.35)
+    left_via = (27.6, rail_y)
+    _via(board, left_via, v33)
+    _poly(board, [left_via, (2.8, rail_y), (2.8, p("J3", "1")[1]), (2.8, p("J4", "1")[1])], v33, 0.4, bcu)
+    for ref in ("J3", "J4"):
+        via_xy = (2.8, p(ref, "1")[1])
+        _via(board, via_xy, v33)
+        _poly(board, [via_xy, p(ref, "1")], v33, 0.35)
+    _poly(board, [p("J3", "1"), (11.6, 64.6), (p("R4", "1")[0], 64.6), p("R4", "1")], v33, 0.3)
+    cross_top = (36.2, 43.6)
+    pull_via = (36.2, 47.0)
+    _via(board, cross_top, v33)
+    _poly(board, [left_via, (36.2, rail_y), cross_top], v33, 0.3, bcu)
+    _poly(board, [cross_top, pull_via], v33, 0.3)
+    _poly(board, [pull_via, (p("R2", "1")[0], 47.0), (p("R2", "1")[0], 48.6), p("R2", "1")], v33, 0.3)
+    r2_hop = (p("R2", "1")[0], 56.4)
+    r2_land = (40.4, 58.4)
+    _poly(board, [p("R2", "1"), r2_hop], v33, 0.3)
+    _via(board, r2_hop, v33)
+    _poly(board, [r2_hop, (40.4, 56.4), r2_land], v33, 0.3, bcu)
+    _via(board, r2_land, v33)
+    _poly(board, [r2_land, (40.4, 58.6), (p("R3", "1")[0], 58.6), p("R3", "1")], v33, 0.3)
+    c5_via = (76.8, p("C5", "1")[1])
     _poly(board, [p("C5", "1"), c5_via], v33, 0.3)
     _via(board, c5_via, v33)
-    _poly(board, [c5_via, (76.6, 28.6), (42.4, 28.6)], v33, 0.35, bcu)
-    _via(board, (42.4, 28.6), v33)
+    _via(board, (40.2, rail_y), v33)
+    _poly(board, [c5_via, (76.8, rail_y), (40.2, rail_y)], v33, 0.35, bcu)
 
     en = _net(board, "EN")
-    _poly(board, [p("U2", "3"), (40.6, p("U2", "3")[1]), (40.6, 50.4), (p("R2", "2")[0], 50.4), p("R2", "2")], en, 0.25)
-    _poly(board, [p("R2", "2"), (p("R2", "2")[0], p("C6", "1")[1]), p("C6", "1")], en, 0.25)
-    _poly(board, [p("C6", "1"), (p("C6", "1")[0], 62.4), (p("SW1", "1")[0], 62.4), (p("SW1", "1")[0], p("SW1", "1")[1])], en, 0.25)
+    _poly(board, [
+        p("U2", "3"), (40.4, p("U2", "3")[1]), (40.4, 50.2), (p("R2", "2")[0], 50.2), p("R2", "2"),
+    ], en, 0.25)
+    _poly(board, [p("R2", "2"), (p("R2", "2")[0], 57.4), (32.0, 57.4), (32.0, p("C6", "1")[1]), p("C6", "1")], en, 0.25)
+    _poly(board, [p("R2", "2"), (39.4, p("R2", "2")[1]), (39.4, 56.2), p("SW1", "1")], en, 0.25)
 
     boot = _net(board, "BOOT")
-    _poly(board, [p("U2", "25"), (64.4, p("U2", "25")[1]), (64.4, 50.8), (p("R3", "2")[0], 50.8), p("R3", "2")], boot, 0.25)
-    _poly(board, [p("R3", "2"), (p("R3", "2")[0], 62.6), (p("SW2", "1")[0], 62.6), (p("SW2", "1")[0], p("SW2", "1")[1])], boot, 0.25)
+    _poly(board, [
+        p("U2", "25"), (64.0, p("U2", "25")[1]), (64.0, 49.0), (p("R3", "2")[0], 49.0), p("R3", "2"),
+    ], boot, 0.25)
+    _poly(board, [p("R3", "2"), (p("R3", "2")[0], 56.2), p("SW2", "1")], boot, 0.25)
 
-    # Sensor and UART nets use front stubs, then one back highway each.
+    def channel(net, start, left_via, highway_y, right_x, end, left_points=()):
+        right_via = (right_x, end[1])
+        _poly(board, [start, *left_points, left_via], net, 0.25)
+        _via(board, left_via, net)
+        _poly(board, [left_via, (left_via[0], highway_y), (right_x, highway_y), right_via], net, 0.25, bcu)
+        _via(board, right_via, net)
+        _poly(board, [right_via, end], net, 0.25)
+
     echo = _net(board, "US_ECHO_3V3")
-    _poly(board, [p("J2", "3"), (12.2, p("J2", "3")[1]), (12.2, 57.4), (p("R5", "1")[0], 57.4), p("R5", "1")], _net(board, "US_ECHO"), 0.25)
-    _poly(board, [p("R5", "2"), p("R6", "1")], echo, 0.25)
-    echo_via = (26.4, 57.4)
-    _poly(board, [p("R6", "1"), (p("R6", "1")[0], 57.4), echo_via], echo, 0.25)
-    _back(
-        board, echo_via, echo_via,
-        [(26.4, 50.4), (68.4, 50.4), (68.4, p("U2", "28")[1])],
-        (66.2, p("U2", "28")[1]), p("U2", "28"), echo,
-    )
+    _poly(board, [p("J2", "3"), (12.6, p("J2", "3")[1]), (12.6, 52.4), (p("R5", "1")[0], 52.4), p("R5", "1")], _net(board, "US_ECHO"), 0.25)
+    _poly(board, [p("R5", "2"), (18.8, p("R5", "2")[1]), (18.8, 52.6), (p("R6", "1")[0], 52.6), p("R6", "1")], echo, 0.25)
+    channel(echo, p("R6", "1"), (27.4, 52.6), 51.4, 67.8, p("U2", "28"), [(p("R6", "1")[0], 52.6)])
     trig = _net(board, "US_TRIG")
-    trig_via = (26.4, 57.0)
-    _poly(board, [p("J2", "2"), (11.0, p("J2", "2")[1]), (11.0, 57.0), trig_via], trig, 0.25)
-    _back(
-        board, trig_via, trig_via,
-        [(26.4, 51.4), (69.8, 51.4), (69.8, p("U2", "27")[1])],
-        (66.2, p("U2", "27")[1]), p("U2", "27"), trig,
-    )
+    trig_in = (11.4, p("J2", "2")[1])
+    trig_right = (64.2, p("U2", "27")[1])
+    _poly(board, [p("J2", "2"), trig_in], trig, 0.25)
+    _via(board, trig_in, trig)
+    _poly(board, [trig_in, (11.4, 45.2), (64.2, 45.2), trig_right], trig, 0.25, bcu)
+    _via(board, trig_right, trig)
+    _poly(board, [trig_right, p("U2", "27")], trig, 0.25)
     ir = _net(board, "IR_OUT")
-    ir_via = (26.4, 71.4)
-    _poly(board, [p("J3", "2"), (11.0, p("J3", "2")[1]), (11.0, 71.4), (p("R4", "2")[0], 71.4), p("R4", "2")], ir, 0.25)
-    _poly(board, [p("R4", "2"), (p("R4", "2")[0], 71.4), ir_via], ir, 0.25)
-    _back(
-        board, ir_via, ir_via,
-        [(26.4, 52.4), (71.2, 52.4), (71.2, p("U2", "26")[1])],
-        (66.2, p("U2", "26")[1]), p("U2", "26"), ir,
-    )
-    tx = _net(board, "UART_TX")
-    tx_via = (26.4, p("J4", "2")[1])
-    _poly(board, [p("J4", "2"), tx_via], tx, 0.25)
-    _back(
-        board, tx_via, tx_via,
-        [(26.4, 48.4), (65.6, 48.4), (65.6, p("U2", "35")[1])],
-        (65.0, p("U2", "35")[1]), p("U2", "35"), tx,
-    )
-    rx = _net(board, "UART_RX")
-    rx_via = (26.4, p("J4", "3")[1])
-    _poly(board, [p("J4", "3"), rx_via], rx, 0.25)
-    _back(
-        board, rx_via, rx_via,
-        [(26.4, 49.4), (67.0, 49.4), (67.0, p("U2", "34")[1])],
-        (65.0, p("U2", "34")[1]), p("U2", "34"), rx,
-    )
+    _poly(board, [p("J3", "2"), (10.4, p("J3", "2")[1]), (10.4, 71.8), (p("R4", "2")[0], 71.8), p("R4", "2")], ir, 0.25)
+    channel(ir, p("R4", "2"), (29.8, 71.8), 53.4, 70.2, p("U2", "26"), [(p("R4", "2")[0], 71.8)])
+    channel(_net(board, "UART_TX"), p("J4", "2"), (25.0, p("J4", "2")[1]), 49.4, 65.4, p("U2", "35"), [(10.2, p("J4", "2")[1])])
+    channel(_net(board, "UART_RX"), p("J4", "3"), (26.2, p("J4", "3")[1]), 50.4, 66.6, p("U2", "34"), [(10.2, p("J4", "3")[1])])
 
     status = _net(board, "STATUS")
-    _poly(board, [p("U2", "33"), (73.0, p("U2", "33")[1]), (73.0, 66.2), (p("R7", "1")[0], 66.2), p("R7", "1")], status, 0.25)
-    _poly(board, [p("R7", "2"), p("D2", "2")], _net(board, "STAT_LED"), 0.25)
+    status_via = (72.0, p("U2", "33")[1])
+    status_end = (50.4, 72.6)
+    _poly(board, [p("U2", "33"), status_via], status, 0.25)
+    _via(board, status_via, status)
+    _poly(board, [status_via, (76.4, status_via[1]), (76.4, 72.6), status_end], status, 0.25, bcu)
+    _via(board, status_end, status)
+    _poly(board, [status_end, (p("R7", "1")[0], 72.6), p("R7", "1")], status, 0.25)
+    _poly(board, [p("R7", "2"), (p("R7", "2")[0], 66.4), (p("D2", "2")[0], 66.4), p("D2", "2")], _net(board, "STAT_LED"), 0.25)
 
     open_drv = _net(board, "OPEN_DRV")
-    _back(
-        board, p("U2", "30"), (70.0, p("U2", "30")[1]),
-        [(70.0, 53.4), (83.4, 53.4), (83.4, p("R8", "1")[1])],
-        (83.4, p("R8", "1")[1]), p("R8", "1"), open_drv,
-    )
-    _poly(board, [p("R8", "2"), (p("Q1", "1")[0], p("R8", "2")[1]), p("Q1", "1")], _net(board, "N$1"), 0.25)
+    open_via = (77.6, p("U2", "30")[1])
+    _poly(board, [p("U2", "30"), open_via], open_drv, 0.25)
+    _via(board, open_via, open_drv)
+    _poly(board, [open_via, (78.8, open_via[1]), (78.8, 40.6), (83.6, 40.6)], open_drv, 0.25, bcu)
+    _via(board, (83.6, 40.6), open_drv)
+    _poly(board, [(83.6, 40.6), (83.6, p("R8", "1")[1]), p("R8", "1")], open_drv, 0.25)
+    _poly(board, [p("R8", "2"), (p("R8", "2")[0], p("Q1", "1")[1]), p("Q1", "1")], _net(board, "N$1"), 0.25)
     coil_open = _net(board, "OPEN_COIL")
-    _poly(board, [p("Q1", "3"), (95.6, p("Q1", "3")[1]), (95.6, 39.4), (p("K1", "A2")[0], 39.4), p("K1", "A2")], coil_open, 0.35)
-    _poly(board, [p("D3", "2"), (p("D3", "2")[0], 39.4)], coil_open, 0.3)
+    _poly(board, [p("Q1", "3"), (95.2, p("Q1", "3")[1]), (95.2, 39.4), (p("K1", "A2")[0], 39.4), p("K1", "A2")], coil_open, 0.35)
+    _poly(board, [p("D3", "2"), (p("D3", "2")[0], 39.4), (95.2, 39.4)], coil_open, 0.3)
 
     close_drv = _net(board, "CLOSE_DRV")
-    _back(
-        board, p("U2", "31"), (68.6, p("U2", "31")[1]),
-        [(68.6, 54.4), (83.4, 54.4), (83.4, 79.2), (p("R9", "1")[0], 79.2)],
-        (83.4, 79.2), p("R9", "1"), close_drv,
-    )
-    _poly(board, [p("R9", "2"), (p("Q2", "1")[0], p("R9", "2")[1]), p("Q2", "1")], _net(board, "N$2"), 0.25)
+    close_via = (85.4, p("U2", "31")[1])
+    _poly(board, [p("U2", "31"), close_via], close_drv, 0.25)
+    _via(board, close_via, close_drv)
+    _poly(board, [close_via, (85.4, 42.8), (88.6, 42.8), (88.6, 61.4), (102.8, 61.4), (102.8, 80.6), (p("R9", "1")[0], 80.6)], close_drv, 0.25, bcu)
+    _via(board, (p("R9", "1")[0], 80.6), close_drv)
+    _poly(board, [(p("R9", "1")[0], 80.6), p("R9", "1")], close_drv, 0.25)
+    _poly(board, [p("R9", "2"), (p("R9", "2")[0], p("Q2", "1")[1]), p("Q2", "1")], _net(board, "N$2"), 0.25)
     coil_close = _net(board, "CLOSE_COIL")
-    _poly(board, [p("Q2", "3"), (95.6, p("Q2", "3")[1]), (95.6, 79.4), (p("K2", "A2")[0], 79.4), p("K2", "A2")], coil_close, 0.35)
-    _poly(board, [p("D4", "2"), (p("D4", "2")[0], 79.4)], coil_close, 0.3)
+    _poly(board, [p("Q2", "3"), (95.2, p("Q2", "3")[1]), (95.2, 79.4), (p("K2", "A2")[0], 79.4), p("K2", "A2")], coil_close, 0.35)
+    _poly(board, [p("D4", "2"), (p("D4", "2")[0], 79.4), (95.2, 79.4)], coil_close, 0.3)
 
-    _back(board, p("K1", "11"), (83.2, 30.2), [(83.2, 19.2), (109.2, 19.2), (109.2, 24.2)], (107.4, 24.2), p("J5", "1"), _net(board, "OPEN_A"), 0.4)
-    _poly(board, [p("K1", "14"), (109.2, p("K1", "14")[1]), (109.2, p("J5", "2")[1]), p("J5", "2")], _net(board, "OPEN_B"), 0.4)
-    _back(board, p("K2", "11"), (83.2, 70.2), [(83.2, 59.2), (109.2, 59.2), (109.2, 64.2)], (107.4, 64.2), p("J6", "1"), _net(board, "CLOSE_A"), 0.4)
-    _poly(board, [p("K2", "14"), (109.2, p("K2", "14")[1]), (109.2, p("J6", "2")[1]), p("J6", "2")], _net(board, "CLOSE_B"), 0.4)
+    _back(board, p("K1", "11"), (82.4, 30.2), [(82.4, 20.8), (107.4, 20.8), (107.4, 24.2)], (107.4, 24.2), p("J5", "1"), _net(board, "OPEN_A"), 0.4)
+    _poly(board, [p("K1", "14"), (103.2, p("K1", "14")[1]), (103.2, 29.8), (109.4, 29.8), (109.4, p("J5", "2")[1]), p("J5", "2")], _net(board, "OPEN_B"), 0.4)
+    _poly(board, [p("K2", "11"), (83.2, p("K2", "11")[1]), (83.2, 68.6), (103.8, 68.6), (103.8, p("J6", "1")[1]), p("J6", "1")], _net(board, "CLOSE_A"), 0.4)
+    _poly(board, [p("K2", "14"), (103.2, p("K2", "14")[1]), (103.2, 70.0), (109.4, 70.0), (109.4, p("J6", "2")[1]), p("J6", "2")], _net(board, "CLOSE_B"), 0.4)
 
     _via(board, (53.3, 35.6), gnd)
     for number in ("4", "5", "6", "7"):
         pad_xy = p("U2", number)
-        _gnd_escape(board, pad_xy, (42.8, pad_xy[1]))
+        _gnd_escape(board, pad_xy, (42.4, pad_xy[1]))
     escapes = (
-        (p("J1", "2"), (3.4, 18.34)),
-        (p("C1", "2"), (11.2, 10.2)),
-        (p("C2", "2"), (12.8, 21.05)),
-        (p("U1", "1"), (14.45, 12.6)),
-        (p("C3", "2"), (25.6, 12.45)),
-        (p("C4", "2"), (25.6, 20.45)),
-        (p("D1", "1"), (20.06, 25.4)),
-        (p("J2", "4"), (10.8, 60.62)),
-        (p("R6", "2"), (22.91, 53.4)),
-        (p("J3", "3"), (10.8, 72.28)),
-        (p("J4", "4"), (10.8, 84.72)),
-        (p("C5", "2"), (80.95, 31.2)),
-        (p("U2", "1"), (42.8, 28.25)),
-        (p("U2", "15"), (48.29, 48.2)),
-        (p("U2", "38"), (66.4, 28.25)),
-        (p("C6", "2"), (37.15, 60.6)),
-        (p("SW1", "2"), (45.6, 63.0)),
-        (p("SW2", "2"), (68.2, 63.0)),
-        (p("D2", "1"), (58.86, 70.4)),
-        (p("Q1", "2"), (91.26, 45.0)),
-        (p("Q2", "2"), (91.26, 84.8)),
+        (p("J1", "2"), (3.6, 18.34)),
+        (p("C1", "2"), (11.2, 9.8)),
+        (p("C2", "2"), (13.6, 21.05)),
+        (p("U1", "1"), (14.45, 12.2)),
+        (p("C3", "2"), (26.4, 12.45)),
+        (p("C4", "2"), (26.0, 20.45)),
+        (p("D1", "1"), (20.06, 25.0)),
+        (p("J2", "4"), (10.8, 62.0)),
+        (p("R6", "2"), (23.6, 57.8)),
+        (p("J3", "3"), (10.8, 73.6)),
+        (p("J4", "4"), (10.8, 86.0)),
+        (p("C5", "2"), (80.95, 31.6)),
+        (p("U2", "1"), (42.4, 27.6)),
+        (p("U2", "15"), (43.8, 48.4)),
+        (p("U2", "38"), (65.4, 27.6)),
+        (p("C6", "2"), (39.0, 61.6)),
+        (p("SW1", "2"), (43.2, 64.6)),
+        (p("SW2", "2"), (65.8, 64.6)),
+        (p("D2", "1"), (58.86, 74.4)),
+        (p("Q1", "2"), (87.0, 46.4)),
+        (p("Q2", "2"), (89.0, 84.8)),
     )
     for pad_xy, via_xy in escapes:
         _gnd_escape(board, pad_xy, via_xy)
@@ -350,6 +352,23 @@ def _chamfer_bends(board) -> None:
             continue
         if any((corner[0] - px) ** 2 + (corner[1] - py) ** 2 <= (radius + 0.2) ** 2 for px, py, radius in pads):
             continue
+        crowded = False
+        for other in tracks:
+            if other.GetNetCode() == net_code or other.GetLayer() != layer:
+                continue
+            ax, ay = _to_mm(other.GetStart().x), _to_mm(other.GetStart().y)
+            bx, by = _to_mm(other.GetEnd().x), _to_mm(other.GetEnd().y)
+            dx, dy = bx - ax, by - ay
+            length = dx * dx + dy * dy
+            if length == 0:
+                nearest = (ax, ay)
+            else:
+                t = max(0.0, min(1.0, ((corner[0] - ax) * dx + (corner[1] - ay) * dy) / length))
+                nearest = (ax + t * dx, ay + t * dy)
+            if (corner[0] - nearest[0]) ** 2 + (corner[1] - nearest[1]) ** 2 <= 1.1 ** 2:
+                crowded = True
+        if crowded:
+            continue
         first, second = joined
         other = []
         for track in (first, second):
@@ -366,7 +385,7 @@ def _chamfer_bends(board) -> None:
         len_a = abs(a[0] - corner[0]) + abs(a[1] - corner[1])
         len_b = abs(b[0] - corner[0]) + abs(b[1] - corner[1])
         step = min(0.6, len_a / 2, len_b / 2)
-        if step < 0.35:
+        if step < 0.45 or len_a < 1.4 or len_b < 1.4:
             continue
         enter = (
             corner[0] + (step if a[0] > corner[0] else -step if a[0] < corner[0] else 0),
@@ -414,18 +433,18 @@ def _add_labels(board) -> None:
 
     labels = (
         ("5V", 12.4, 15.8),
-        ("GND", 12.6, 18.34),
-        ("TRIG", 12.6, 55.54),
-        ("ECHO", 12.6, 58.08),
-        ("IR", 12.4, 69.74),
-        ("TX", 12.2, 79.64),
-        ("RX", 12.2, 82.18),
-        ("OPEN", 100.8, 21.4),
-        ("CLOSE", 100.6, 61.4),
-        ("RESET", 45.6, 53.2),
-        ("BOOT", 68.2, 53.2),
-        ("PWR", 21.0, 25.2),
-        ("STAT", 59.8, 66.2),
+        ("GND", 4.0, 21.2),
+        ("TRIG", 10.4, 54.2),
+        ("ECHO", 10.4, 59.6),
+        ("IR", 10.4, 68.4),
+        ("TX", 10.2, 78.2),
+        ("RX", 10.2, 83.6),
+        ("OPEN", 100.8, 21.0),
+        ("CLOSE", 100.6, 61.0),
+        ("RESET", 45.6, 52.4),
+        ("BOOT", 68.2, 52.4),
+        ("PWR", 18.4, 25.0),
+        ("STAT", 62.6, 66.2),
     )
     wanted = {text for text, _x, _y in labels}
     for drawing in list(board.GetDrawings()):

@@ -56,13 +56,14 @@ Write `boards/<name>/layout.py` and run it with system `python3`. Follow the fin
 6. Use the placement track width for signals. Use a wider track for supply and ground. Keep clearance and track width at or above 0.15 mm.
 7. Keep at least the placement clearance between different nets. Where the outline allows it, keep long parallel signal tracks about 2 to 3 track widths apart.
 8. Use 45° changes of heading or a smooth curve. A 45° left or right turn leaves a 135° inside angle; a diagonal that doubles back and leaves a 45° inside angle is a foldback. Shorten or move the adjoining segments to remove it. Chamfer a right-angle bend, using a diagonal at least twice the track width when there is room. At a branch, join the trunk without an acute wedge.
-9. Keep each route short and direct. Put a bypass capacitor's supply and ground connections on short tracks beside the pin it serves.
-10. Use as few vias as the route needs. When a signal changes layer beside a ground pour, place a ground via near that signal via so the return path stays short.
-11. Keep copper at least the placement clearance inside the outline, and at least 0.2 mm from a routed board edge.
-12. Add a ground pour only when DRC stays clean. Keep the pour continuous, and do not route a signal across a gap in the ground copper. A pour that leaves a starved thermal is worse than routed ground.
-13. Fill zones after the pour is drawn.
-14. Preserve the generated functional legends on `F.Silkscreen`. Add short pin or polarity labels where useful; do not delete all front drawings or text when refreshing them. Keep silk at least 0.15 mm from pads and off the outline. Use text at least 1.0 mm high and strokes at least 0.15 mm wide.
-15. Save the same `.kicad_pcb`.
+9. Enter every pad and via on an orthogonal heading. The last segment into a pad or via must be horizontal or vertical. If the route approaches on a diagonal, bend onto the pad or via row or column before the node. Do not leave a diagonal stub into a footprint pad or a via.
+10. Keep each route short and direct. Put a bypass capacitor's supply and ground connections on short tracks beside the pin it serves.
+11. Use as few vias as the route needs. When a signal changes layer beside a ground pour, place a ground via near that signal via so the return path stays short.
+12. Keep copper at least the placement clearance inside the outline, and at least 0.2 mm from a routed board edge.
+13. Add a ground pour only when DRC stays clean. Keep the pour continuous, and do not route a signal across a gap in the ground copper. A pour that leaves a starved thermal is worse than routed ground.
+14. Fill zones after the pour is drawn.
+15. Preserve the generated functional legends on `F.Silkscreen`. Add short pin or polarity labels where useful; do not delete all front drawings or text when refreshing them. Keep silk at least 0.15 mm from pads and off the outline. Use text at least 1.0 mm high and strokes at least 0.15 mm wide.
+16. Save the same `.kicad_pcb`.
 
 If the circuit is regenerated, run `layout.py` again. Placement and routing are not kept by generation.
 

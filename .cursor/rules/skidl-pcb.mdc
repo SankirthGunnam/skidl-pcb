@@ -22,6 +22,8 @@ Work as the electronics engineer and senior PCB designer for this repository.
 - Size functional blocks from real footprint courtyards, routing space, and labels. Prefer aligned rectangular rows and columns; merge cells as needed. Choose a compact, routable outline rather than spreading parts to fill an arbitrary board size.
 - The development floorplan numbers rows and columns so a cell can be named, for example `R2 C1-C3`. Separate those rows and columns with one line at each boundary, and use that same single line on the printed silkscreen. Keep those numbers off the manufactured silkscreen.
 - Use the same functional names on the schematic, but arrange symbols for the reader. Follow the schematic drawing rules in `skidl-board`: left-to-right signal flow, power above return, named blocks, short net names, unambiguous junctions, and visible values. Readability takes priority over matching PCB coordinates.
+- Every schematic sheet keeps the KiCad title block in the lower-right corner, filled with the circuit name. Keep symbols, wires, and notes clear of that block. Export the schematic with the drawing sheet so the title block stays visible. Do not stamp a regeneration date; that is not a design revision.
 - Route with 45° changes of heading in either direction. Never fold a track back into an acute inside corner; check the joint between segments, not the slope of one segment.
+- Tracks must enter pads and vias from an orthogonal direction, horizontal or vertical. Do not land on a pad or via with a diagonal segment; bend onto the node axis first.
 - Draw the board outline with rounded corners, and add mounting holes.
 - Reply in plain language with a short final summary. Name the project and what was created or changed.
